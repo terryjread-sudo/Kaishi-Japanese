@@ -2487,6 +2487,22 @@ const kanjiStrokeObserver=new MutationObserver(()=>attachKanjiStrokePlayer());ka
 document.addEventListener('click',event=>{const button=event.target.closest('[data-kanji-strokes]');if(!button)return;const character=button.dataset.kanjiStrokes,asset=strokeAsset(character),tools=button.closest('.kanji-stroke-tools');if(!asset||!tools)return;tools.innerHTML=`<button type="button" data-kanji-strokes="${esc(character)}">↻ Replay stroke order</button><small>Animated strokes from KanjiVG</small><object class="kanji-stroke-animation" type="image/svg+xml" data="${asset}" aria-label="Animated stroke order for ${esc(character)}"></object>`});
 bindExperimentalBottomNav();
 bindExperimentalHeader();
+const romajiQuizPolicy={
+ words:()=>{
+  const nextLessonIndex=currentWordChapterIndex();
+  const eligible=new Map([...chapterWords(0),...introducedWords(),...chapterWords(nextLessonIndex)].map(word=>[word.id,word]));
+  return [...eligible.values()].map(word=>({id:word.id,meaning:String(word.meaning||''),romaji:String(word._anki?.romaji||word.romaji||'')}));
+ },
+ recordAnswer:(wordId,correct)=>{
+  const word=vocab.find(item=>item.id===wordId);
+  if(!word)throw new Error('This vocabulary word is no longer available.');
+  if(typeof correct!=='boolean')throw new Error('The quiz answer is invalid.');
+  startedAt=Date.now();hintUsed=false;
+  const wasPictureGameActive=pictureGameActive;pictureGameActive=true;
+  try{grade(word,'meaning',correct?4:1,correct,false)}finally{pictureGameActive=wasPictureGameActive}
+  updateHome();
+ },
+};
 window.KaishiActivityPolicy={...(window.KaishiActivityPolicy||{}),deviceRepair:{
  show:(id)=>show(id),
  words:()=>vocab.map(word=>({...word,introduced:Boolean(wordIntroduced(word)),due:Number(progress[word.id]?.due||0)<=Date.now()})),
@@ -2496,7 +2512,7 @@ window.KaishiActivityPolicy={...(window.KaishiActivityPolicy||{}),deviceRepair:{
  loadRun:()=>meta.deviceRepairProgress?.activeRun||null,
  workshop:()=>{const base={schemaVersion:1,xp:0,level:1,selectedSkin:'bench',unlockedSkins:['bench'],unlockedModules:['standard'],soundPack:'mechanical',updatedAt:0},workshop={...base,...(meta.deviceRepairProgress?.workshop||{})};workshop.unlockedSkins=Array.isArray(workshop.unlockedSkins)?workshop.unlockedSkins:['bench'];workshop.unlockedModules=Array.isArray(workshop.unlockedModules)?workshop.unlockedModules:['standard'];return workshop;},
  finishRun:(run,success,score)=>{meta.deviceRepairProgress=meta.deviceRepairProgress||{schemaVersion:2,devices:{}};const devices=meta.deviceRepairProgress.devices||(meta.deviceRepairProgress.devices={}),state=devices[run.device]||(devices[run.device]={repairs:0,bestScore:0});if(success){state.repairs=Number(state.repairs||0)+1;state.bestScore=Math.max(Number(state.bestScore||0),Number(score||0));state.updatedAt=Date.now()}const workshop=window.KaishiActivityPolicy.deviceRepair.workshop(),awarded=Math.max(0,Math.round((success?100:25)+Math.min(500,Math.max(0,Number(score)||0))/5));workshop.xp+=awarded;workshop.level=Math.min(10,Math.floor(workshop.xp/500)+1);if(workshop.level>=2&&!workshop.unlockedSkins.includes('midnight'))workshop.unlockedSkins.push('midnight');if(workshop.level>=4&&!workshop.unlockedSkins.includes('sakura'))workshop.unlockedSkins.push('sakura');if(workshop.level>=3&&!workshop.unlockedModules.includes('advanced'))workshop.unlockedModules.push('advanced');workshop.updatedAt=Date.now();meta.deviceRepairProgress.workshop=workshop;delete meta.deviceRepairProgress.activeRun;save();updateHome();},
-},kotobaCheckpoint:{
+},kotobaCheckpoint:{romajiQuiz:romajiQuizPolicy,
  show:(id)=>show(id),
  returnToJourney:()=>openJourney('missions'),
  currentLessonWords:()=>chapterWords(Number.isInteger(activeVocabularyChapter)?activeVocabularyChapter:0),
