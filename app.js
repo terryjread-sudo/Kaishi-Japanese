@@ -2499,9 +2499,14 @@ bindExperimentalBottomNav();
 bindExperimentalHeader();
 const romajiQuizPolicy={
  words:()=>{
-  const nextLessonIndex=currentWordChapterIndex();
-  const eligible=new Map([...chapterWords(0),...introducedWords(),...chapterWords(nextLessonIndex)].map(word=>[word.id,word]));
-  return [...eligible.values()].map(word=>({id:word.id,meaning:String(word.meaning||''),romaji:String(word._anki?.romaji||word.romaji||'')}));
+  const lessonCount=wordChapterCount(),lessons=Array.from({length:lessonCount},(_,index)=>({words:chapterWords(index).map(word=>({correctAnswers:Number(progress[word.id]?.skills?.meaning?.correct||0)}))}));
+  const nextLessonIndex=window.KaishiActivityPolicy?.nextRomajiPracticeLessonIndex;
+  if(typeof nextLessonIndex!=='function')throw new Error('Vocabulary progression is not ready.');
+  const firstUnpractised=nextLessonIndex(lessons,1);
+  const expansionIndex=firstUnpractised===null?Math.max(0,lessonCount-1):firstUnpractised;
+  const baseWords=[...chapterWords(0),...introducedWords()],baseIds=new Set(baseWords.map(word=>word.id)),eligible=new Map(baseWords.map(word=>[word.id,{word,newlyUnlocked:false}]));
+  for(let lessonIndex=1;lessonIndex<=expansionIndex;lessonIndex++)for(const word of chapterWords(lessonIndex))eligible.set(word.id,{word,newlyUnlocked:!baseIds.has(word.id)});
+  return [...eligible.values()].map(({word,newlyUnlocked})=>({id:word.id,meaning:String(word.meaning||''),romaji:String(word._anki?.romaji||word.romaji||''),newlyUnlocked}));
  },
  recordAnswer:(wordId,correct)=>{
   const word=vocab.find(item=>item.id===wordId);
