@@ -197,10 +197,17 @@ test('orientation changes refresh the live canvas and reduced motion is exposed'
 });
 
 test('Signal Desk stays inside the Pixel 10 and representative mobile bounds', async ({ page }) => {
-  for (const size of [[320, 568], [360, 640], [390, 844], [412, 915], [667, 375], [844, 390], [1024, 768], [1440, 900]] as const) {
+  const sizes = [[320, 568], [360, 640], [390, 844], [412, 915], [667, 375], [844, 390], [1024, 768], [1440, 900]] as const;
+  await page.setViewportSize({ width: sizes[0][0], height: sizes[0][1] });
+  await openSignalDesk(page);
+  await semanticClick(page, '[data-signal-start]');
+  for (const size of sizes) {
     await page.setViewportSize({ width: size[0], height: size[1] });
-    await openSignalDesk(page);
-    await semanticClick(page, '[data-signal-start]');
+    await expect.poll(() => page.evaluate(([width, height]) => {
+      const canvas = document.querySelector('#signalPhaserHost canvas')?.getBoundingClientRect();
+      const mode = document.querySelector<HTMLElement>('#signalPhaserHost')?.dataset.signalLayout;
+      return Boolean(canvas && canvas.width >= width - 1 && canvas.height >= height - 1 && /portrait|landscape|desktop/.test(mode || ''));
+    }, size)).toBe(true);
     const metrics = await page.evaluate(() => {
       const canvas = document.querySelector('#signalPhaserHost canvas')?.getBoundingClientRect();
       return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth, width: canvas?.width || 0, height: canvas?.height || 0, mode: document.querySelector<HTMLElement>('#signalPhaserHost')?.dataset.signalLayout };
