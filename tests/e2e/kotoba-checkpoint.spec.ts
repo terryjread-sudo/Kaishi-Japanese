@@ -163,7 +163,7 @@ test('portrait tabs expose queue, evidence, and verify tools without changing th
   }
   await expect(page.locator('#senseiDesk')).toHaveAttribute('data-signal-guidance', /Inspect the active file/i);
   await semanticClick(page, '[data-signal-confidence="fair"]');
-  await expect(page.locator('#senseiDesk')).toHaveAttribute('data-signal-guidance', /SUPPORTED/i);
+  await expect(page.locator('[data-signal-notice]')).toContainText('SUPPORTED, BUT SOME DOUBT REMAINS');
 });
 
 test('exit mission can be cancelled or confirmed without erasing career progress', async ({ page }) => {
