@@ -158,7 +158,7 @@ function renderSemantic(): void {
   if (!semantic) { semantic = document.createElement('section'); semantic.className = 'signal-semantic'; semantic.setAttribute('aria-live', 'polite'); target.appendChild(semantic); }
   target.dataset.signalGuidance = guidance(snapshot); target.dataset.signalExitPending = String(snapshot.exitPending); target.dataset.signalPortraitTab = snapshot.portraitTab;
   const roleDescription = snapshot.run.phase === 'briefing' ? `<p data-signal-specialisation>${escape(specialisationDescription)}</p>` : '';
-  semantic.innerHTML = `<h1>Signal Desk · ${escape(snapshot.shift.title)}</h1><p data-signal-guidance>${escape(guidance(snapshot))}</p><p>${escape(snapshot.shift.ruleText)}</p>${roleDescription}<p>${escape(snapshot.active?.japanese || '')}</p><p>${escape(notice)}</p>${semanticButtons(snapshot)}`;
+  semantic.innerHTML = `<h1>Signal Desk · ${escape(snapshot.shift.title)}</h1><p data-signal-guidance>${escape(guidance(snapshot))}</p><p>${escape(snapshot.shift.ruleText)}</p>${roleDescription}<p>${escape(snapshot.active?.japanese || '')}</p><p data-signal-notice>${escape(notice)}</p>${semanticButtons(snapshot)}`;
   semantic.querySelector('[data-signal-start]')?.addEventListener('click', () => controller.start());
   semantic.querySelectorAll('[data-signal-exit]').forEach(button => button.addEventListener('click', () => controller.exit()));
   semantic.querySelector('[data-signal-request-exit]')?.addEventListener('click', () => controller.requestExit());
@@ -217,7 +217,7 @@ function tick(): void {
   const current = load(), shift = shiftFor(current); if (current.phase !== 'decode' || current.paused) return;
   const next = tickSignalQueue(current, shift); save(next, next.expiredCaseIds.length !== current.expiredCaseIds.length);
   if (next.phase === 'report' || next.phase === 'failed') reportCompletion(current, next, shift);
-  emit(next.expiredCaseIds.length > current.expiredCaseIds.length ? 'A signal expired, but the shift continues.' : '');
+  emit(next.expiredCaseIds.length > current.expiredCaseIds.length ? 'A signal expired, but the shift continues.' : notice);
 }
 
 export function installKotobaCheckpoint(): void {

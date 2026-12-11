@@ -4,4 +4,29 @@
 @keyframes romaji-card-enter{from{opacity:0;transform:translateX(26px) rotate(1deg)}to{opacity:1;transform:translateX(0) rotate(0)}}
 @keyframes romaji-card-leave{to{opacity:0;transform:translateX(-115%) rotate(-7deg)}}
 @media(max-width:620px){.romaji-quiz-shell{padding-top:24px}.romaji-quiz-heading{grid-template-columns:auto 1fr;gap:12px}.romaji-quiz-heading>div:nth-child(2){grid-column:2}.romaji-quiz-stats{grid-column:1/-1;justify-content:center}.romaji-quiz-stats span{flex:1;max-width:120px}.romaji-quiz-options{grid-template-columns:1fr;gap:9px}.romaji-quiz-option{min-height:56px}.romaji-quiz-card h2{margin-bottom:24px}}
+.romaji-quiz-new-word{align-self:center;padding:5px 9px;border:1px solid #d49b1e;border-radius:999px;background:#fff2c7;color:#80520a;font-size:.62rem;font-weight:900;letter-spacing:.08em}
+.romaji-quiz-summary{max-width:680px;margin:0 auto;padding:clamp(22px,6vw,42px);border:1px solid #d4af37;border-radius:24px;background:radial-gradient(circle at 100% 0,#f6c45335,transparent 34%),linear-gradient(145deg,#fffefa,#f6eedf);box-shadow:0 18px 44px #07152a1c;text-align:center}
+.romaji-quiz-summary-mark{display:grid;width:58px;height:58px;margin:0 auto 14px;place-items:center;border:2px solid #c0392b;border-radius:50%;background:#172554;color:#fff;font-family:serif;font-size:1.75rem;box-shadow:0 0 0 5px #f3d8cf}
+.romaji-quiz-summary h2{margin:0 0 22px;font-family:Georgia,serif;font-size:clamp(1.6rem,5vw,2.2rem)}
+.romaji-quiz-summary-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.romaji-quiz-summary-stats span{display:grid;gap:4px;padding:13px 8px;border:1px solid #e4d7b8;border-radius:14px;background:#fffdf7}
+.romaji-quiz-summary-stats strong{font-family:Georgia,serif;font-size:1.35rem}
+.romaji-quiz-summary-stats small{color:#64748b;font-size:.72rem;font-weight:750}
+.romaji-quiz-summary-note{max-width:52ch;margin:22px auto;color:#536174;line-height:1.55}
+.romaji-quiz-summary-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+.romaji-quiz-summary-actions button{min-height:46px;padding:10px 18px;border:1px solid #172554;border-radius:12px;background:#172554;color:#fff;font-weight:850;cursor:pointer}
+.romaji-quiz-summary-actions button+button{background:#fff;color:#172554}
+.romaji-quiz-summary-actions button:hover,.romaji-quiz-summary-actions button:focus-visible{border-color:#c0392b;outline:3px solid #f6c453;outline-offset:2px}
+.romaji-quiz-motivation{position:fixed;z-index:10000;right:clamp(14px,4vw,36px);bottom:clamp(18px,5vh,48px);display:flex;align-items:center;gap:15px;width:min(410px,calc(100vw - 28px));padding:15px 18px;border:2px solid #d4af37;border-radius:20px;background:#fffdf7;color:#172554;box-shadow:0 18px 54px #07152a44;animation:romaji-motivation-enter .38s cubic-bezier(.2,.8,.2,1) both}
+.romaji-quiz-motivation img{width:76px;height:86px;flex:none;object-fit:contain;object-position:center bottom}
+.romaji-quiz-motivation p{margin:0;font-family:Georgia,serif;font-size:1.03rem;font-weight:750;line-height:1.4}
+.romaji-quiz-motivation.is-level-2{border-color:#c0392b;background:#fff8f1}
+.romaji-quiz-motivation.is-level-2 img{width:92px;height:102px}
+.romaji-quiz-motivation.is-level-3{border-width:3px;background:linear-gradient(135deg,#fffdf7,#fff0cf);box-shadow:0 0 0 5px #f6c45355,0 20px 60px #07152a55}
+.romaji-quiz-motivation.is-level-3 img{width:108px;height:120px}
+.romaji-quiz-motivation.is-leaving{animation:romaji-motivation-leave .3s ease both}
+@keyframes romaji-motivation-enter{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes romaji-motivation-leave{to{opacity:0;transform:translateY(16px) scale(.97)}}
+@media(max-width:620px){.romaji-quiz-summary-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.romaji-quiz-motivation{right:12px;bottom:14px;gap:10px;padding:12px 14px}.romaji-quiz-motivation img{width:62px;height:72px}.romaji-quiz-motivation.is-level-2 img{width:70px;height:80px}.romaji-quiz-motivation.is-level-3 img{width:80px;height:90px}}
+@media(prefers-reduced-motion:reduce){.romaji-quiz-motivation,.romaji-quiz-motivation.is-leaving{animation:none}}
 @media(prefers-reduced-motion:reduce){.romaji-quiz-card,.romaji-quiz-card.is-leaving{animation:none}.romaji-quiz-option{transition:none}}

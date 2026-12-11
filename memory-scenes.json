@@ -783,11 +783,11 @@
     "pack": 3,
     "row": 2,
     "col": 5,
-    "alt": "Mnemonic scene for 起きる, read おきる, meaning to get up.",
-    "caption": "An OAK-shaped KEY rings like an alarm and Kai WAKES UP.",
-    "meaning": "to get up",
-    "file": "scene-p03-r03-c06.webp",
-    "soundMnemonic": "Oak key"
+    "alt": "Mnemonic scene for 起きる, read おきる, meaning to occur.",
+    "caption": "An OAK-shaped KEY turns and suddenly makes bells, confetti and chaos OCCUR.",
+    "meaning": "to occur",
+    "file": "mnemonic-sound-okiru.webp",
+    "soundMnemonic": "oak + key"
   },
   "寝る|ねる": {
     "pack": 3,
@@ -2064,10 +2064,10 @@
     "row": 0,
     "col": 3,
     "alt": "Mnemonic scene for 誰, read だれ, meaning who.",
-    "caption": "Kai and Aiko use dart and rain in an exaggerated scene that clearly shows “who”.",
+    "caption": "A mysterious stranger DARES Kai and Aiko across a bridge, and they point in confusion: “Who?”",
     "meaning": "who",
-    "file": "gold-154-word-0140.webp",
-    "soundMnemonic": "dart + rain"
+    "file": "mnemonic-sound-dare.webp",
+    "soundMnemonic": "dare"
   },
   "凄い|すごい": {
     "pack": 5,
@@ -2204,9 +2204,9 @@
     "row": 1,
     "col": 7,
     "alt": "Mnemonic scene for 名前, read なまえ, meaning name.",
-    "caption": "Kai and Aiko use nachos and map and egg in an exaggerated scene that clearly shows “name”.",
+    "caption": "Kai and Aiko build a giant name badge from NACHOS, a MAP and an EGG.",
     "meaning": "name",
-    "file": "gold-168-word-0160.webp",
+    "file": "mnemonic-sound-namae.webp",
     "soundMnemonic": "nachos + map + egg"
   },
   "存在|そんざい": {
@@ -2564,10 +2564,10 @@
     "row": 5,
     "col": 3,
     "alt": "Mnemonic scene for 楽しい, read たのしい, meaning fun, enjoyable.",
-    "caption": "Kai and Aiko use taco and nose and sheep in an exaggerated scene that clearly shows “fun, enjoyable”.",
+    "caption": "A TANNED SHEEP with an enormous NOSE rides a roller coaster with Kai and Aiko for FUN.",
     "meaning": "fun, enjoyable",
-    "file": "gold-204-word-0201.webp",
-    "soundMnemonic": "taco + nose + sheep"
+    "file": "mnemonic-sound-tanoshii.webp",
+    "soundMnemonic": "tan + nose + sheep"
   },
   "初めて|はじめて": {
     "pack": 5,
@@ -2624,10 +2624,10 @@
     "row": 5,
     "col": 9,
     "alt": "Mnemonic scene for ごめん, read ごめん, meaning sorry.",
-    "caption": "Kai and Aiko use goat and melon and hen in an exaggerated scene that clearly shows “sorry”.",
+    "caption": "A GOAT scatters a group of MEN’s picnic and bows its head apologetically.",
     "meaning": "sorry",
-    "file": "gold-210-word-0209.webp",
-    "soundMnemonic": "goat + melon + hen"
+    "file": "mnemonic-sound-gomen.webp",
+    "soundMnemonic": "goat + men"
   },
   "覚える|おぼえる": {
     "pack": 5,
@@ -3144,10 +3144,10 @@
     "row": 11,
     "col": 1,
     "alt": "Mnemonic scene for いつ, read いつ, meaning when.",
-    "caption": "Kai and Aiko use eel and tsunami in an exaggerated scene that clearly shows “when”.",
+    "caption": "Kai scratches inside an ITCHY SUIT while pointing at a clock and asking WHEN it will stop.",
     "meaning": "when",
-    "file": "gold-262-word-0270.webp",
-    "soundMnemonic": "eel + tsunami"
+    "file": "mnemonic-sound-itsu.webp",
+    "soundMnemonic": "itchy suit"
   },
   "時|とき": {
     "pack": 5,
@@ -3284,20 +3284,20 @@
     "row": 12,
     "col": 5,
     "alt": "Mnemonic scene for 明日, read あした, meaning tomorrow.",
-    "caption": "Kai and Aiko use apple and sheep and taco in an exaggerated scene that clearly shows “tomorrow”.",
+    "caption": "An ASH-covered SHEEP rides a flying TACO into tomorrow’s sunrise.",
     "meaning": "tomorrow",
-    "file": "gold-276-word-0288.webp",
-    "soundMnemonic": "apple + sheep + taco"
+    "file": "mnemonic-sound-ashita.webp",
+    "soundMnemonic": "ash + sheep + taco"
   },
   "昨日|きのう": {
     "pack": 5,
     "row": 12,
     "col": 6,
     "alt": "Mnemonic scene for 昨日, read きのう, meaning yesterday.",
-    "caption": "Kai and Aiko use key and nose and ooze in an exaggerated scene that clearly shows “yesterday”.",
+    "caption": "Kai and Aiko look back at a giant KEY stuck in a statue’s NOSE—yesterday’s disaster.",
     "meaning": "yesterday",
-    "file": "gold-277-word-0290.webp",
-    "soundMnemonic": "key + nose + ooze"
+    "file": "mnemonic-sound-kinou.webp",
+    "soundMnemonic": "key + nose"
   },
   "伝える|つたえる": {
     "pack": 5,
@@ -3424,10 +3424,10 @@
     "row": 13,
     "col": 9,
     "alt": "Mnemonic scene for お願い, read おねがい, meaning favor.",
-    "caption": "Kai and Aiko use oak and net and garden in an exaggerated scene that clearly shows “favor”.",
+    "caption": "Kai clasps his hands and asks the giant KNEE GUY for a favour.",
     "meaning": "favor",
-    "file": "gold-290-word-0309.webp",
-    "soundMnemonic": "oak + net + garden"
+    "file": "mnemonic-sound-onegai.webp",
+    "soundMnemonic": "oh, knee guy"
   },
   "下|もと": {
     "pack": 5,
@@ -3684,10 +3684,10 @@
     "row": 16,
     "col": 5,
     "alt": "Mnemonic scene for 水, read みず, meaning water.",
-    "caption": "Kai and Aiko use meat and zoo in an exaggerated scene that clearly shows “water”.",
+    "caption": "A miniature ZOO is swept through a gigantic wave as Kai points to himself: “ME! ZOO!”",
     "meaning": "water",
-    "file": "gold-316-word-0337.webp",
-    "soundMnemonic": "meat + zoo"
+    "file": "mnemonic-sound-mizu.webp",
+    "soundMnemonic": "me + zoo"
   },
   "落ち着く|おちつく": {
     "pack": 5,
@@ -4164,10 +4164,10 @@
     "row": 21,
     "col": 3,
     "alt": "Mnemonic scene for 学校, read がっこう, meaning school.",
-    "caption": "Kai and Aiko use garden and coat and ooze in an exaggerated scene that clearly shows “school”.",
+    "caption": "At school, a giant CROW GAGS on a stack of textbooks.",
     "meaning": "school",
-    "file": "gold-364-word-0390.webp",
-    "soundMnemonic": "garden + coat + ooze"
+    "file": "mnemonic-sound-gakkou.webp",
+    "soundMnemonic": "gag + crow"
   },
   "意識|いしき": {
     "pack": 5,
@@ -4424,10 +4424,10 @@
     "row": 23,
     "col": 9,
     "alt": "Mnemonic scene for 面白い, read おもしろい, meaning interesting, amusing.",
-    "caption": "Kai and Aiko use oak and mower and sheep in an exaggerated scene that clearly shows “interesting, amusing”.",
+    "caption": "An AMUSING SHEEP rides a lawn MOWER through a spectacular obstacle course.",
     "meaning": "interesting, amusing",
-    "file": "gold-390-word-0422.webp",
-    "soundMnemonic": "oak + mower + sheep"
+    "file": "mnemonic-sound-omoshiroi.webp",
+    "soundMnemonic": "oh + mower + sheep"
   },
   "用|よう": {
     "pack": 5,
@@ -4774,10 +4774,10 @@
     "row": 27,
     "col": 4,
     "alt": "Mnemonic scene for 熱い, read あつい, meaning hot (things, touch).",
-    "caption": "Kai and Aiko use apple and tsunami and eel in an exaggerated scene that clearly shows “hot (things, touch)”.",
+    "caption": "A glowing TSUNAMI EEL lands on a plate, and Kai recoils because it is HOT to touch.",
     "meaning": "hot (things, touch)",
-    "file": "gold-425-word-0461.webp",
-    "soundMnemonic": "apple + tsunami + eel"
+    "file": "mnemonic-sound-atsui.webp",
+    "soundMnemonic": "a tsunami eel"
   },
   "慌てる|あわてる": {
     "pack": 5,
@@ -4884,9 +4884,9 @@
     "row": 28,
     "col": 5,
     "alt": "Mnemonic scene for 店, read みせ, meaning shop, store.",
-    "caption": "Kai and Aiko use meat and sail in an exaggerated scene that clearly shows “shop, store”.",
+    "caption": "A bustling SHOP sails through the market beneath an enormous MEAT SAIL.",
     "meaning": "shop, store",
-    "file": "gold-436-word-0472.webp",
+    "file": "mnemonic-sound-mise.webp",
     "soundMnemonic": "meat + sail"
   },
   "何だか|なんだか": {
@@ -5280,10 +5280,10 @@
     "row": 3,
     "col": 4,
     "alt": "Mnemonic scene for 遊ぶ, read あそぶ, meaning to play.",
-    "caption": "Kai and Aiko use apple and soap and boot while acting out “to play”: The children are playing in the park..",
+    "caption": "Kai and Aiko PLAY by surfing a gigantic slippery SOAP BOOT through rainbow bubbles.",
     "meaning": "to play",
-    "file": "gold-524-word-0510.webp",
-    "soundMnemonic": "apple + soap + boot",
+    "file": "mnemonic-sound-asobu.webp",
+    "soundMnemonic": "a soap boot",
     "status": "approved",
     "imageStatus": "approved"
   },
@@ -5808,10 +5808,10 @@
     "row": 7,
     "col": 8,
     "alt": "Mnemonic scene for すみません, read すみません, meaning sorry, excuse me.",
-    "caption": "Kai and Aiko use soup and meat and map while acting out “sorry, excuse me”: Sorry, I have something to do today..",
+    "caption": "A SUMO wrestler knocks over a MASON’s brick tower and bows deeply: “Sorry.”",
     "meaning": "sorry, excuse me",
-    "file": "gold-568-word-0556.webp",
-    "soundMnemonic": "soup + meat + map",
+    "file": "mnemonic-sound-sumimasen.webp",
+    "soundMnemonic": "sumo + mason",
     "status": "approved",
     "imageStatus": "approved"
   },
@@ -5988,10 +5988,10 @@
     "row": 9,
     "col": 3,
     "alt": "Mnemonic scene for 冷たい, read つめたい, meaning cold (to the touch).",
-    "caption": "Kai and Aiko use tsunami and melon and taco while acting out “cold (to the touch)”: I want to drink cold juice..",
+    "caption": "A METAL TACO emerges from an icy TSUNAMI, freezing Kai’s glove when he touches it.",
     "meaning": "cold (to the touch)",
-    "file": "gold-583-word-0572.webp",
-    "soundMnemonic": "tsunami + melon + taco",
+    "file": "mnemonic-sound-tsumetai.webp",
+    "soundMnemonic": "tsunami + metal + taco",
     "status": "approved",
     "imageStatus": "approved"
   },
@@ -6156,10 +6156,10 @@
     "row": 10,
     "col": 7,
     "alt": "Mnemonic scene for 分, read ぶん, meaning amount, share.",
-    "caption": "Kai and Aiko use boot and hen while acting out “amount, share”: This cake is your portion..",
+    "caption": "A gigantic BUN is sliced into equal portions and shared between Kai, Aiko and their friends.",
     "meaning": "amount, share",
-    "file": "gold-597-word-0586.webp",
-    "soundMnemonic": "boot + hen",
+    "file": "mnemonic-sound-bun.webp",
+    "soundMnemonic": "bun",
     "status": "approved",
     "imageStatus": "approved"
   },
@@ -6324,9 +6324,9 @@
     "row": 2,
     "col": 1,
     "alt": "Mnemonic scene for 一緒, read いっしょ, meaning together.",
-    "caption": "Kai and Aiko use eel and show while acting out “together”: Do you want to eat together?.",
+    "caption": "A giant EEL hosts a SHOW and pulls Kai and Aiko TOGETHER into one spotlight.",
     "meaning": "together",
-    "file": "gold-611-word-0601.webp",
+    "file": "mnemonic-sound-issho.webp",
     "soundMnemonic": "eel + show",
     "status": "approved",
     "imageStatus": "approved"
@@ -6408,10 +6408,10 @@
     "row": 2,
     "col": 8,
     "alt": "Mnemonic scene for お母さん, read おかあさん, meaning mother.",
-    "caption": "Kai and Aiko use oak and car and apple while acting out “mother”: His mother is a beauty..",
+    "caption": "A heroic MOTHER lifts a toy CAR beneath an OAK tree and the blazing SUN.",
     "meaning": "mother",
-    "file": "gold-618-word-0609.webp",
-    "soundMnemonic": "oak + car + apple",
+    "file": "mnemonic-sound-okaasan.webp",
+    "soundMnemonic": "oak + car + sun",
     "status": "approved",
     "imageStatus": "approved"
   },
@@ -6432,9 +6432,9 @@
     "row": 2,
     "col": 10,
     "alt": "Mnemonic scene for 肉, read にく, meaning flesh, meat.",
-    "caption": "Kai and Aiko use knee and cuckoo while acting out “flesh, meat”: The meat is cooked..",
+    "caption": "A furious CUCKOO pecks a cooked steak strapped to Kai’s giant padded KNEE.",
     "meaning": "flesh, meat",
-    "file": "gold-620-word-0611.webp",
+    "file": "mnemonic-sound-niku.webp",
     "soundMnemonic": "knee + cuckoo",
     "status": "approved",
     "imageStatus": "approved"
@@ -7201,35 +7201,36 @@
     "status": "approved",
     "imageStatus": "approved"
   },
-  "いいえ|いいえ": {"pack": 12, "row": 1, "col": 1, "alt": "Mnemonic scene for いいえ, read いいえ, meaning no.", "caption": "A learner firmly shakes her head no with both palms raised.", "meaning": "no (polite)", "file": "mnemonic-iie.png", "soundMnemonic": "iie, no"},
-  "日本|にほん": {"pack": 12, "row": 1, "col": 2, "alt": "Mnemonic scene for 日本, read にほん, meaning Japan.", "caption": "Two learners point at a giant island map of Japan beneath a red torii gate.", "meaning": "Japan", "file": "mnemonic-nihon.png", "soundMnemonic": "knee-hone"},
-  "日本語|にほんご": {"pack": 12, "row": 1, "col": 3, "alt": "Mnemonic scene for 日本語, read にほんご, meaning Japanese language.", "caption": "A learner studies Japanese language with a glowing dictionary and abstract speech bubbles.", "meaning": "Japanese language", "file": "mnemonic-nihongo.png", "soundMnemonic": "knee-hone-go"},
-  "四|よん・し": {"pack": 12, "row": 2, "col": 1, "alt": "Mnemonic scene for 四, read よん・し, meaning four.", "caption": "A learner counts four glowing lanterns.", "meaning": "four", "file": "mnemonic-yon.png", "soundMnemonic": "yon, four"},
-  "五|ご": {"pack": 12, "row": 2, "col": 2, "alt": "Mnemonic scene for 五, read ご, meaning five.", "caption": "A learner reaches toward five colorful festival fans.", "meaning": "five", "file": "mnemonic-go.png", "soundMnemonic": "go, five"},
-  "六|ろく": {"pack": 12, "row": 2, "col": 3, "alt": "Mnemonic scene for 六, read ろく, meaning six.", "caption": "A learner counts six glowing paper lanterns.", "meaning": "six", "file": "mnemonic-roku.png", "soundMnemonic": "rock-you, six"},
-  "七|なな・しち": {"pack": 12, "row": 3, "col": 1, "alt": "Mnemonic scene for 七, read なな・しち, meaning seven.", "caption": "Seven colorful carp streamers fly above a learner.", "meaning": "seven", "file": "mnemonic-nana.png", "soundMnemonic": "nana, seven"},
-  "八|はち": {"pack": 12, "row": 3, "col": 2, "alt": "Mnemonic scene for 八, read はち, meaning eight.", "caption": "Eight friendly bees circle a giant flower.", "meaning": "eight", "file": "mnemonic-hachi.png", "soundMnemonic": "hatch-ee, eight"},
-  "九|きゅう": {"pack": 12, "row": 3, "col": 3, "alt": "Mnemonic scene for 九, read きゅう, meaning nine.", "caption": "A learner points at nine glowing stars in a clear night sky.", "meaning": "nine", "file": "mnemonic-kyuu.png", "soundMnemonic": "cue, nine"},
-  "日曜日|にちようび": {"pack": 13, "row": 1, "col": 1, "alt": "Mnemonic scene for 日曜日, read にちようび, meaning Sunday.", "caption": "A family enjoys a sunny Sunday picnic.", "meaning": "Sunday", "file": "mnemonic-sunday.png", "soundMnemonic": "sun-day"},
-  "月曜日|げつようび": {"pack": 13, "row": 1, "col": 2, "alt": "Mnemonic scene for 月曜日, read げつようび, meaning Monday.", "caption": "A learner starts Monday morning with a backpack and a bright sun.", "meaning": "Monday", "file": "mnemonic-monday.png", "soundMnemonic": "get-soo-you-bee"},
-  "火曜日|かようび": {"pack": 13, "row": 1, "col": 3, "alt": "Mnemonic scene for 火曜日, read かようび, meaning Tuesday.", "caption": "A learner confidently works through a second-day school routine.", "meaning": "Tuesday", "file": "mnemonic-tuesday.png", "soundMnemonic": "kah-you-you-bee"},
-  "水曜日|すいようび": {"pack": 13, "row": 2, "col": 1, "alt": "Mnemonic scene for 水曜日, read すいようび, meaning Wednesday.", "caption": "A learner balances books beside a sprout at the middle of the week.", "meaning": "Wednesday", "file": "mnemonic-wednesday.png", "soundMnemonic": "swee-you-you-bee"},
-  "木曜日|もくようび": {"pack": 13, "row": 2, "col": 2, "alt": "Mnemonic scene for 木曜日, read もくようび, meaning Thursday.", "caption": "A learner crafts a wooden tree in a warm Thursday evening workshop.", "meaning": "Thursday", "file": "mnemonic-thursday.png", "soundMnemonic": "moh-koo-you-bee"},
-  "金曜日|きんようび": {"pack": 13, "row": 2, "col": 3, "alt": "Mnemonic scene for 金曜日, read きんようび, meaning Friday.", "caption": "Friends celebrate Friday at sunset with colorful streamers.", "meaning": "Friday", "file": "mnemonic-friday.png", "soundMnemonic": "keen-you-you-bee"},
-  "土曜日|どようび": {"pack": 13, "row": 3, "col": 1, "alt": "Mnemonic scene for 土曜日, read どようび, meaning Saturday.", "caption": "A learner enjoys a relaxed Saturday seaside festival.", "meaning": "Saturday", "file": "mnemonic-saturday.png", "soundMnemonic": "doh-you-you-bee"},
-  "お茶|おちゃ": {"pack": 14, "row": 1, "col": 1, "alt": "Mnemonic scene for お茶, read おちゃ, meaning tea.", "caption": "A smiling learner politely offers a steaming cup of green tea.", "meaning": "tea (polite)", "file": "mnemonic-ocha.png", "soundMnemonic": "oh-cha"},
-  "ご飯|ごはん": {"pack": 14, "row": 1, "col": 2, "alt": "Mnemonic scene for ご飯, read ごはん, meaning cooked rice or meal.", "caption": "A happy family shares steaming bowls of rice at dinner.", "meaning": "cooked rice, meal", "file": "mnemonic-gohan.png", "soundMnemonic": "go-han"},
-  "パン|ぱん": {"pack": 14, "row": 1, "col": 3, "alt": "Mnemonic scene for パン, read ぱん, meaning bread.", "caption": "A learner holds a slice of fresh bread beside a giant golden loaf.", "meaning": "bread", "file": "mnemonic-pan.png", "soundMnemonic": "pan, bread"},
-  "魚|さかな": {"pack": 14, "row": 2, "col": 1, "alt": "Mnemonic scene for 魚, read さかな, meaning fish.", "caption": "A sparkling fish leaps from a clear river beside a learner.", "meaning": "fish", "file": "mnemonic-sakana.png", "soundMnemonic": "sah-kah-nah"},
-  "猫|ねこ": {"pack": 14, "row": 2, "col": 2, "alt": "Mnemonic scene for 猫, read ねこ, meaning cat.", "caption": "A learner pets a happy striped cat in a sunny room.", "meaning": "cat", "file": "mnemonic-neko.png", "soundMnemonic": "neh-koh"},
-  "犬|いぬ": {"pack": 14, "row": 2, "col": 3, "alt": "Mnemonic scene for 犬, read いぬ, meaning dog.", "caption": "A happy dog races across a meadow toward its learner friend.", "meaning": "dog", "file": "mnemonic-inu.png", "soundMnemonic": "ee-noo"},
-  "写真|しゃしん": {"pack": 14, "row": 3, "col": 1, "alt": "Mnemonic scene for 写真, read しゃしん, meaning photograph.", "caption": "A learner takes a photograph with a large camera.", "meaning": "photograph", "file": "mnemonic-shashin.png", "soundMnemonic": "shah-shin"},
-  "電話|でんわ": {"pack": 14, "row": 3, "col": 2, "alt": "Mnemonic scene for 電話, read でんわ, meaning telephone.", "caption": "Two learners talk happily on a bright red and yellow telephone.", "meaning": "telephone", "file": "mnemonic-denwa.png", "soundMnemonic": "den-wah"},
-  "雨|あめ": {"pack": 14, "row": 3, "col": 3, "alt": "Mnemonic scene for 雨, read あめ, meaning rain.", "caption": "A learner holds a red umbrella as sparkling rain falls around them.", "meaning": "rain", "file": "mnemonic-ame.png", "soundMnemonic": "ah-meh"},
-  "雪|ゆき": {"pack": 15, "row": 1, "col": 1, "alt": "Mnemonic scene for 雪, read ゆき, meaning snow.", "caption": "A learner catches large soft snowflakes in a snowy village.", "meaning": "snow, snowfall", "file": "mnemonic-yuki.png", "soundMnemonic": "you-key"},
-  "お父さん|おとうさん": {"pack": 15, "row": 1, "col": 2, "alt": "Mnemonic scene for お父さん, read おとうさん, meaning father.", "caption": "A joyful father carries a child on his shoulders in a garden.", "meaning": "father", "file": "mnemonic-otousan.png", "soundMnemonic": "oh-toe-san"},
-  "お兄さん|おにいさん": {"pack": 15, "row": 1, "col": 3, "alt": "Mnemonic scene for お兄さん, read おにいさん, meaning older brother.", "caption": "An older brother gives a younger sibling a piggyback ride.", "meaning": "older brother", "file": "mnemonic-oniisan.png", "soundMnemonic": "oh-nee-san"},
-  "お姉さん|おねえさん": {"pack": 15, "row": 2, "col": 1, "alt": "Mnemonic scene for お姉さん, read おねえさん, meaning older sister.", "caption": "An older sister helps a younger sibling tie a ribbon.", "meaning": "older sister", "file": "mnemonic-oneesan.png", "soundMnemonic": "oh-neh-san"},
+  "いいえ|いいえ": {"pack": 12, "row": 1, "col": 1, "alt": "Mnemonic scene for いいえ, read いいえ, meaning no.", "caption": "An enormous eel offers disgusting ice cream, and Aiko crosses her arms: “EEL? Eh? NO!”", "meaning": "no (polite)", "file": "mnemonic-sound-iie.webp", "soundMnemonic": "eel + eh"},
+  "日本|にほん": {"pack": 12, "row": 1, "col": 2, "alt": "Mnemonic scene for 日本, read にほん, meaning Japan.", "caption": "A giant KNEE supports a BONE shaped like Japan beneath a red torii.", "meaning": "Japan", "file": "mnemonic-sound-nihon.webp", "soundMnemonic": "knee + bone"},
+  "日本語|にほんご": {"pack": 12, "row": 1, "col": 3, "alt": "Mnemonic scene for 日本語, read にほんご, meaning Japanese language.", "caption": "A KNEE launches a BONE at a green GO light while Kai and Aiko speak Japanese.", "meaning": "Japanese language", "file": "mnemonic-sound-nihongo.webp", "soundMnemonic": "knee + bone + go"},
+  "四|よん・し": {"pack": 12, "row": 2, "col": 1, "alt": "Mnemonic scene for 四, read よん・し, meaning four.", "caption": "Exactly four enormous lions YAWN so hard that Kai and Aiko are blown backward.", "meaning": "four", "file": "mnemonic-sound-yon.webp", "soundMnemonic": "yawn"},
+  "五|ご": {"pack": 12, "row": 2, "col": 2, "alt": "Mnemonic scene for 五, read ご, meaning five.", "caption": "Exactly five runners explode from the starting line when the green light says GO.", "meaning": "five", "file": "mnemonic-sound-go.webp", "soundMnemonic": "go"},
+  "六|ろく": {"pack": 12, "row": 2, "col": 3, "alt": "Mnemonic scene for 六, read ろく, meaning six.", "caption": "Exactly six laughing ROCKS roll downhill to ROCK YOU.", "meaning": "six", "file": "mnemonic-sound-roku.webp", "soundMnemonic": "rock you"},
+  "七|なな・しち": {"pack": 12, "row": 3, "col": 1, "alt": "Mnemonic scene for 七, read なな・しち, meaning seven.", "caption": "NANA gleefully juggles exactly seven giant bananas.", "meaning": "seven", "file": "mnemonic-sound-nana.webp", "soundMnemonic": "Nana"},
+  "八|はち": {"pack": 12, "row": 3, "col": 2, "alt": "Mnemonic scene for 八, read はち, meaning eight.", "caption": "Exactly eight fluffy chicks HATCH at once in two clear rows of four.", "meaning": "eight", "file": "mnemonic-sound-hachi.webp", "soundMnemonic": "hatch"
+  },
+  "九|きゅう": {"pack": 12, "row": 3, "col": 3, "alt": "Mnemonic scene for 九, read きゅう, meaning nine.", "caption": "A gigantic pool CUE smashes into exactly nine brightly coloured balls.", "meaning": "nine", "file": "mnemonic-sound-kyuu.webp", "soundMnemonic": "cue"},
+  "日曜日|にちようび": {"pack": 13, "row": 1, "col": 1, "alt": "Mnemonic scene for 日曜日, read にちようび, meaning Sunday.", "caption": "A blazing SUN balances on a giant KNEE, melting CHEESE over a YO-YO BEE.", "meaning": "Sunday", "file": "mnemonic-sound-sunday.webp", "soundMnemonic": "knee + cheese + yo-yo + bee"},
+  "月曜日|げつようび": {"pack": 13, "row": 1, "col": 2, "alt": "Mnemonic scene for 月曜日, read げつようび, meaning Monday.", "caption": "Under the MOON, a YO-YO BEE GETS YOU by snatching Kai’s backpack.", "meaning": "Monday", "file": "mnemonic-sound-monday.webp", "soundMnemonic": "gets you + yo-yo + bee"},
+  "火曜日|かようび": {"pack": 13, "row": 1, "col": 3, "alt": "Mnemonic scene for 火曜日, read かようび, meaning Tuesday.", "caption": "A flaming CAR is lassoed by a fire-spinning YO-YO BEE.", "meaning": "Tuesday", "file": "mnemonic-sound-tuesday.webp", "soundMnemonic": "car + yo-yo + bee"},
+  "水曜日|すいようび": {"pack": 13, "row": 2, "col": 1, "alt": "Mnemonic scene for 水曜日, read すいようび, meaning Wednesday.", "caption": "A soaked BEE SWEEPS through a wall of water while surfing on a YO-YO.", "meaning": "Wednesday", "file": "mnemonic-sound-wednesday.webp", "soundMnemonic": "sweep + yo-yo + bee"},
+  "木曜日|もくようび": {"pack": 13, "row": 2, "col": 2, "alt": "Mnemonic scene for 木曜日, read もくようび, meaning Thursday.", "caption": "A WOODEN puppet MOCKS a YO-YO BEE tangled around a tree.", "meaning": "Thursday", "file": "mnemonic-sound-thursday.webp", "soundMnemonic": "mock you + yo-yo + bee"},
+  "金曜日|きんようび": {"pack": 13, "row": 2, "col": 3, "alt": "Mnemonic scene for 金曜日, read きんようび, meaning Friday.", "caption": "A golden KING BEE performs with a solid-gold YO-YO amid a shower of coins.", "meaning": "Friday", "file": "mnemonic-sound-friday.webp", "soundMnemonic": "king + yo-yo + bee"},
+  "土曜日|どようび": {"pack": 13, "row": 3, "col": 1, "alt": "Mnemonic scene for 土曜日, read どようび, meaning Saturday.", "caption": "On rich brown EARTH, a BEE kneads a mountain of DOUGH with a giant YO-YO.", "meaning": "Saturday", "file": "mnemonic-sound-saturday.webp", "soundMnemonic": "dough + yo-yo + bee"},
+  "お茶|おちゃ": {"pack": 14, "row": 1, "col": 1, "alt": "Mnemonic scene for お茶, read おちゃ, meaning tea.", "caption": "A martial artist named CHA bursts from a giant cup of tea: “OH, CHA!”", "meaning": "tea (polite)", "file": "mnemonic-sound-ocha.webp", "soundMnemonic": "oh + Cha"},
+  "ご飯|ごはん": {"pack": 14, "row": 1, "col": 2, "alt": "Mnemonic scene for ご飯, read ごはん, meaning cooked rice or meal.", "caption": "A determined HEN races forward carrying a steaming rice meal: “GO, HEN!”", "meaning": "cooked rice, meal", "file": "mnemonic-sound-gohan.webp", "soundMnemonic": "go + hen"},
+  "パン|ぱん": {"pack": 14, "row": 1, "col": 3, "alt": "Mnemonic scene for パン, read ぱん, meaning bread.", "caption": "A gigantic frying PAN flips an enormous loaf of BREAD through the air.", "meaning": "bread", "file": "mnemonic-sound-pan.webp", "soundMnemonic": "pan"},
+  "魚|さかな": {"pack": 14, "row": 2, "col": 1, "alt": "Mnemonic scene for 魚, read さかな, meaning fish.", "caption": "A huge FISH wearing SOCKS bursts from a giant tin CAN.", "meaning": "fish", "file": "mnemonic-sound-sakana.webp", "soundMnemonic": "sock + can"},
+  "猫|ねこ": {"pack": 14, "row": 2, "col": 2, "alt": "Mnemonic scene for 猫, read ねこ, meaning cat.", "caption": "A mischievous CAT races around with its NECK through a giant traffic CONE.", "meaning": "cat", "file": "mnemonic-sound-neko.webp", "soundMnemonic": "neck + cone"},
+  "犬|いぬ": {"pack": 14, "row": 2, "col": 3, "alt": "Mnemonic scene for 犬, read いぬ, meaning dog.", "caption": "A DOG digs up its hidden golden bone and Kai realises: “I KNEW it!”", "meaning": "dog", "file": "mnemonic-sound-inu.webp", "soundMnemonic": "I knew"},
+  "写真|しゃしん": {"pack": 14, "row": 3, "col": 1, "alt": "Mnemonic scene for 写真, read しゃしん, meaning photograph.", "caption": "Aiko takes a PHOTOGRAPH as a friendly SHARK bumps Kai’s SHIN.", "meaning": "photograph", "file": "mnemonic-sound-shashin.webp", "soundMnemonic": "shark + shin"},
+  "電話|でんわ": {"pack": 14, "row": 3, "col": 2, "alt": "Mnemonic scene for 電話, read でんわ, meaning telephone.", "caption": "Inside a lion’s DEN, an enormous TELEPHONE rings and everyone shouts “WAH!”", "meaning": "telephone", "file": "mnemonic-sound-denwa.webp", "soundMnemonic": "den + wah"},
+  "雨|あめ": {"pack": 14, "row": 3, "col": 3, "alt": "Mnemonic scene for 雨, read あめ, meaning rain.", "caption": "A MARE gallops through a wall of RAIN and splashes Kai and Aiko.", "meaning": "rain", "file": "mnemonic-sound-ame.webp", "soundMnemonic": "a mare"},
+  "雪|ゆき": {"pack": 15, "row": 1, "col": 1, "alt": "Mnemonic scene for 雪, read ゆき, meaning snow.", "caption": "A gigantic golden KEY made of SNOW flies toward Kai: “YOU, KEY!”", "meaning": "snow, snowfall", "file": "mnemonic-sound-yuki.webp", "soundMnemonic": "you + key"},
+  "お父さん|おとうさん": {"pack": 15, "row": 1, "col": 2, "alt": "Mnemonic scene for お父さん, read おとうさん, meaning father.", "caption": "A joyful FATHER lifts his SON with an enormous cartoon TOE.", "meaning": "father", "file": "mnemonic-sound-otousan.webp", "soundMnemonic": "oh + toe + son"},
+  "お兄さん|おにいさん": {"pack": 15, "row": 1, "col": 3, "alt": "Mnemonic scene for お兄さん, read おにいさん, meaning older brother.", "caption": "A caring OLDER BROTHER balances his younger sibling on a gigantic KNEE in the SUN.", "meaning": "older brother", "file": "mnemonic-sound-oniisan.webp", "soundMnemonic": "oh + knee + sun"},
+  "お姉さん|おねえさん": {"pack": 15, "row": 2, "col": 1, "alt": "Mnemonic scene for お姉さん, read おねえさん, meaning older sister.", "caption": "A caring OLDER SISTER uses her enormous KNEE to shelter siblings from the SUN.", "meaning": "older sister", "file": "mnemonic-sound-oneesan.webp", "soundMnemonic": "oh + knee + sun"},
   "休む|やすむ": {"alt": "Kai and Aiko rest peacefully in hammocks after an adventure.", "caption": "There is room to rest in the hammocks.", "meaning": "to rest, take time off", "file": "mnemonic-11-8-8-26-yasumu-yasumu.webp", "soundMnemonic": "yes, room", "status": "approved", "imageStatus": "approved"},
   "寒い|さむい": {"pack": 15, "row": 2, "col": 3, "alt": "Mnemonic scene for 寒い, read さむい, meaning cold.", "caption": "Sam slides through the snow shouting whee because it is cold.", "meaning": "cold (temperature)", "file": "gold-24-samui.webp", "soundMnemonic": "Sam, whee!"}
 }

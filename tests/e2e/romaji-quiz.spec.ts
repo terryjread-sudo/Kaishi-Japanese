@@ -56,3 +56,80 @@ test('Romaji Recall grades answers, reveals misses, and advances through swipe c
   expect(progress.totalAnswers).toBeGreaterThanOrEqual(2);
   expect(progress.totalCorrect).toBeGreaterThanOrEqual(1);
 });
+
+test('Romaji Recall ends after three mistakes and summarizes saved practice', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Explore Journey', exact: true }).click();
+  await page.locator('[data-experimental-nav="games"]').click();
+  await page.getByRole('button', { name: 'Start the Romaji Recall quiz' }).click();
+
+  for (let mistake = 1; mistake <= 3; mistake++) {
+    const prompt = page.locator('#romajiQuizPrompt');
+    await expect(prompt).toBeVisible();
+    const correctAnswer = await page.evaluate((meaning) => {
+      const policy = (window as Window & {
+        KaishiActivityPolicy?: {
+          kotobaCheckpoint?: {
+            romajiQuiz?: { words?: () => Array<{ meaning: string; romaji: string }> };
+          };
+        };
+      }).KaishiActivityPolicy?.kotobaCheckpoint?.romajiQuiz;
+      return policy?.words?.().find(word => word.meaning === meaning)?.romaji;
+    }, await prompt.textContent());
+    expect(correctAnswer).toBeTruthy();
+
+    const options = page.locator('.romaji-quiz-option');
+    const wrongIndex = await options.evaluateAll((buttons, answer) =>
+      buttons.findIndex(button => button.textContent?.trim() !== answer), correctAnswer);
+    await options.nth(wrongIndex).click();
+    await expect(page.locator('[data-quiz-feedback]')).toContainText(`the answer is ${correctAnswer}`);
+
+    if (mistake < 3) await expect(page.locator('.romaji-quiz-card-top')).toContainText(`WORD ${mistake + 1}`, { timeout: 5000 });
+  }
+
+  const summary = page.locator('.romaji-quiz-summary');
+  await expect(summary).toBeVisible({ timeout: 5000 });
+  await expect(summary.locator('.romaji-quiz-summary-stats strong').nth(0)).toHaveText('3');
+  await expect(summary.locator('.romaji-quiz-summary-stats strong').nth(1)).toHaveText('0');
+  await expect(summary.locator('.romaji-quiz-summary-stats strong').nth(2)).toHaveText('3');
+  await expect(summary).toContainText('Your attempts still count as practice.');
+
+  const totalAnswers = await page.evaluate(() => {
+    const key = 'kq-profile-v1:guest:kq-meta';
+    const meta = JSON.parse(localStorage.getItem(key) || '{}') as { totalAnswers?: number };
+    return meta.totalAnswers || 0;
+  });
+  expect(totalAnswers).toBeGreaterThanOrEqual(3);
+});
+
+test('Romaji Recall adds the next lesson after every word in the current expansion is practised twice', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Explore Journey', exact: true }).click();
+  await page.locator('[data-experimental-nav="games"]').click();
+
+  const expansion = await page.evaluate(() => {
+    const policy = (window as Window & {
+      KaishiActivityPolicy?: {
+        kotobaCheckpoint?: {
+          romajiQuiz?: {
+            words?: () => Array<{ id: string; newlyUnlocked?: boolean }>;
+            recordAnswer?: (wordId: string, correct: boolean) => void;
+          };
+        };
+      };
+    }).KaishiActivityPolicy?.kotobaCheckpoint?.romajiQuiz;
+    if (!policy?.words || !policy.recordAnswer) throw new Error('Quiz progress bridge is unavailable.');
+    const before = policy.words();
+    const expansionIds = before.filter(word => word.newlyUnlocked).map(word => word.id);
+    if (!expansionIds.length) throw new Error('The next lesson did not appear in the initial deck.');
+    expansionIds.forEach(id => {
+      policy.recordAnswer!(id, true);
+      policy.recordAnswer!(id, true);
+    });
+    const after = policy.words();
+    return { beforeIds: before.map(word => word.id), afterIds: after.map(word => word.id), afterNewIds: after.filter(word => word.newlyUnlocked).map(word => word.id) };
+  });
+
+  expect(expansion.afterIds.length).toBeGreaterThan(expansion.beforeIds.length);
+  expect(expansion.afterNewIds.some(id => !expansion.beforeIds.includes(id))).toBe(true);
+});

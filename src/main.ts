@@ -27,6 +27,7 @@ import { createOfflineUI } from './core/offline-ui';
 import { installSeasonalHero } from './core/seasonal-hero';
 import { installKotobaCheckpoint } from './core/kotoba-checkpoint';
 import { installGameHub } from './core/game-hub';
+import { nextPracticeLessonIndex } from './domains/romaji-quiz/run';
 import { installAdminConfigPanel } from './core/admin-config-panel';
 import { getRuntimeConfig, installRuntimeConfig, refreshRuntimeConfig } from './platform/runtime-config';
 import './core/runtime-config.css';
@@ -69,6 +70,7 @@ const offlineUI=createOfflineUI((window as Window & { APP_VERSION?: string }).AP
 window.KaishiActivityPolicy = {
   ...window.KaishiActivityPolicy,
   buildJourneyCurriculum,
+  nextRomajiPracticeLessonIndex: nextPracticeLessonIndex,
   connectorSteps: CONNECTOR_STEPS,
   connectorForLesson,
   curriculumRevision: JOURNEY_CURRICULUM_REVISION,

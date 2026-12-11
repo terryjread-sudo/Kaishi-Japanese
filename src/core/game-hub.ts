@@ -1,5 +1,5 @@
 import './game-hub.css';
-import { createRomajiQuizQuestion, eligibleRomajiQuizWords, type RomajiQuizQuestion, type RomajiQuizWord } from '../domains/romaji-quiz/run';
+import { createRomajiQuizQuestion, eligibleRomajiQuizWords, motivationForElapsedTime, type RomajiQuizQuestion, type RomajiQuizWord } from '../domains/romaji-quiz/run';
 import { getRuntimeConfig } from '../platform/runtime-config';
 
 interface RomajiQuizPort {
@@ -14,16 +14,29 @@ let question: RomajiQuizQuestion | null = null;
 let seenPromptIds = new Set<string>();
 let quizAnswers = 0;
 let quizCorrect = 0;
+let quizMistakes = 0;
 let quizStreak = 0;
+let quizBestStreak = 0;
+let quizStartedAt = 0;
+let highestMotivationLevel = 0;
+let labeledNewWordIds = new Set<string>();
+let newWordsSeen = new Set<string>();
 let answerTimer = 0;
 let transitionTimer = 0;
+let motivationTimer = 0;
+let motivationDismissTimer = 0;
 let quizActive = false;
 
 function clearQuizTimers(): void {
   window.clearTimeout(answerTimer);
   window.clearTimeout(transitionTimer);
+  window.clearInterval(motivationTimer);
+  window.clearTimeout(motivationDismissTimer);
+  document.querySelector('.romaji-quiz-motivation')?.remove();
   answerTimer = 0;
   transitionTimer = 0;
+  motivationTimer = 0;
+  motivationDismissTimer = 0;
 }
 
 function openCheckpoint() {
@@ -53,12 +66,20 @@ function startRomajiQuiz(): void {
   quizActive = true;
   quizAnswers = 0;
   quizCorrect = 0;
+  quizMistakes = 0;
   quizStreak = 0;
+  quizBestStreak = 0;
+  quizStartedAt = Date.now();
+  highestMotivationLevel = 0;
+  labeledNewWordIds = new Set();
+  newWordsSeen = new Set();
   seenPromptIds = new Set();
+  motivationTimer = window.setInterval(checkMotivationMilestone, 1000);
   nextQuestion();
 }
 
 function showQuizError(message: string): void {
+  clearQuizTimers();
   quizActive = false;
   const target = root();
   if (!target) return;
@@ -84,6 +105,11 @@ function renderQuestion(): void {
   const target = root();
   if (!target || !question) return;
   const accuracy = quizAnswers ? Math.round((quizCorrect / quizAnswers) * 100) : 0;
+  const isNewWord = Boolean(question.word.newlyUnlocked && !labeledNewWordIds.has(question.word.id));
+  if (isNewWord) {
+    labeledNewWordIds.add(question.word.id);
+    newWordsSeen.add(question.word.id);
+  }
   target.innerHTML = `<main class="romaji-quiz-shell">
     <header class="romaji-quiz-heading">
       <button type="button" class="romaji-quiz-back" data-quiz-back>← Games</button>
@@ -95,7 +121,7 @@ function renderQuestion(): void {
       </div>
     </header>
     <section class="romaji-quiz-card" aria-labelledby="romajiQuizPrompt">
-      <div class="romaji-quiz-card-top"><span>WORD ${quizAnswers + 1}</span><span lang="ja" aria-hidden="true">ことば</span></div>
+      <div class="romaji-quiz-card-top"><span>WORD ${quizAnswers + 1}</span>${isNewWord ? '<span class="romaji-quiz-new-word">✦ NEW WORD</span>' : '<span lang="ja" aria-hidden="true">ことば</span>'}</div>
       <p class="romaji-quiz-prompt-label">What is this in Japanese?</p>
       <h2 id="romajiQuizPrompt">${escapeHtml(question.word.meaning)}</h2>
       <div class="romaji-quiz-options" role="group" aria-label="Choose the Romaji reading">
@@ -119,7 +145,7 @@ function answerQuestion(optionIndex: number): void {
   const port = host().romajiQuiz;
   const feedback = root()?.querySelector<HTMLElement>('[data-quiz-feedback]');
   const buttons = [...(root()?.querySelectorAll<HTMLButtonElement>('[data-quiz-option]') || [])];
-  if (!port?.recordAnswer || !feedback || buttons.length !== 3 || buttons.some(button => button.disabled)) return;
+  if (!port?.recordAnswer || !port.words || !feedback || buttons.length !== 3 || buttons.some(button => button.disabled)) return;
   try {
     port.recordAnswer(question.word.id, option.correct);
   } catch (error) {
@@ -127,11 +153,21 @@ function answerQuestion(optionIndex: number): void {
     feedback.classList.add('is-error');
     return;
   }
+  let vocabularyRefreshMessage = '';
+  try {
+    quizWords = eligibleRomajiQuizWords(port.words(), [], []);
+  } catch (error) {
+    vocabularyRefreshMessage = error instanceof Error
+      ? ` New vocabulary could not be refreshed: ${error.message}`
+      : ' New vocabulary could not be refreshed.';
+  }
   quizAnswers++;
   if (option.correct) {
     quizCorrect++;
     quizStreak++;
+    quizBestStreak = Math.max(quizBestStreak, quizStreak);
   } else {
+    quizMistakes++;
     quizStreak = 0;
   }
   buttons.forEach((button, index) => {
@@ -140,8 +176,8 @@ function answerQuestion(optionIndex: number): void {
     if (index === optionIndex && !option.correct) button.classList.add('is-wrong');
   });
   feedback.textContent = option.correct
-    ? '✓ Correct! Nice recall.'
-    : `✕ Not quite — the answer is ${question.word.romaji}.`;
+    ? `✓ Correct! Nice recall.${vocabularyRefreshMessage}`
+    : `✕ Not quite — the answer is ${question.word.romaji}.${vocabularyRefreshMessage}`;
   feedback.classList.toggle('is-correct', option.correct);
   feedback.classList.toggle('is-wrong', !option.correct);
   root()?.querySelector<HTMLElement>('.romaji-quiz-stats')?.setAttribute('aria-label', `Score: ${quizCorrect} correct, ${quizAnswers ? Math.round(quizCorrect / quizAnswers * 100) : 0}% accuracy, ${quizStreak} answer streak`);
@@ -152,8 +188,64 @@ function answerQuestion(optionIndex: number): void {
   answerTimer = window.setTimeout(() => {
     const card = root()?.querySelector<HTMLElement>('.romaji-quiz-card');
     card?.classList.add('is-leaving');
-    transitionTimer = window.setTimeout(nextQuestion, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 280);
+    transitionTimer = window.setTimeout(() => {
+      if (quizMistakes >= 3) renderQuizSummary();
+      else nextQuestion();
+    }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 280);
   }, delay);
+}
+
+function renderQuizSummary(): void {
+  clearQuizTimers();
+  quizActive = false;
+  question = null;
+  const target = root();
+  if (!target) return;
+  const accuracy = quizAnswers ? Math.round((quizCorrect / quizAnswers) * 100) : 0;
+  const elapsedSeconds = Math.max(0, Math.round((Date.now() - quizStartedAt) / 1000));
+  const elapsed = `${Math.floor(elapsedSeconds / 60)}m ${elapsedSeconds % 60}s`;
+  target.innerHTML = `<main class="romaji-quiz-shell">
+    <header class="romaji-quiz-heading">
+      <button type="button" class="romaji-quiz-back" data-quiz-games>← Games</button>
+      <div><span class="romaji-quiz-kicker">SESSION COMPLETE</span><h1>Lovely effort!</h1><p>Three mistakes means it’s time for a breather. Every answer has been added to your learning progress.</p></div>
+    </header>
+    <section class="romaji-quiz-summary" aria-labelledby="romajiQuizSummaryTitle">
+      <span class="romaji-quiz-summary-mark" aria-hidden="true">文</span>
+      <h2 id="romajiQuizSummaryTitle">Your practice summary</h2>
+      <div class="romaji-quiz-summary-stats">
+        <span><strong>${quizAnswers}</strong><small>answered</small></span>
+        <span><strong>${quizCorrect}</strong><small>correct</small></span>
+        <span><strong>${quizMistakes}</strong><small>mistakes</small></span>
+        <span><strong>${accuracy}%</strong><small>accuracy</small></span>
+        <span><strong>${quizBestStreak}</strong><small>best streak</small></span>
+        <span><strong>${newWordsSeen.size}</strong><small>new words met</small></span>
+        <span><strong>${elapsed}</strong><small>practice time</small></span>
+      </div>
+      <p class="romaji-quiz-summary-note">${quizCorrect ? 'Your correct answers strengthen your saved word practice and help open future lessons.' : 'Your attempts still count as practice. A little review will make the next round easier.'}</p>
+      <div class="romaji-quiz-summary-actions"><button type="button" data-quiz-restart>Play again</button><button type="button" data-quiz-games>Back to Games</button></div>
+    </section>
+  </main>`;
+  target.querySelector('[data-quiz-restart]')?.addEventListener('click', startRomajiQuiz);
+  target.querySelectorAll('[data-quiz-games]').forEach(button => button.addEventListener('click', () => { endQuiz(); render(); }));
+}
+
+function checkMotivationMilestone(): void {
+  if (!quizActive) return;
+  const milestone = motivationForElapsedTime(Date.now() - quizStartedAt, highestMotivationLevel);
+  if (!milestone) return;
+  highestMotivationLevel = milestone.level;
+  document.querySelector('.romaji-quiz-motivation')?.remove();
+  window.clearTimeout(motivationDismissTimer);
+  const overlay = document.createElement('aside');
+  overlay.className = `romaji-quiz-motivation is-level-${milestone.level}`;
+  overlay.setAttribute('role', 'status');
+  overlay.setAttribute('aria-live', 'polite');
+  overlay.innerHTML = `<img src="${milestone.image}" alt=""><p>${escapeHtml(milestone.message)}</p>`;
+  document.body.append(overlay);
+  motivationDismissTimer = window.setTimeout(() => {
+    overlay.classList.add('is-leaving');
+    motivationDismissTimer = window.setTimeout(() => overlay.remove(), 350);
+  }, 6500);
 }
 
 function endQuiz(): void {
@@ -162,6 +254,8 @@ function endQuiz(): void {
   question = null;
   quizWords = [];
   seenPromptIds.clear();
+  labeledNewWordIds.clear();
+  newWordsSeen.clear();
 }
 
 function render() {
