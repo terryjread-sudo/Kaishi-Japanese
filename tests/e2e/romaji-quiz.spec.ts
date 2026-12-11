@@ -63,6 +63,7 @@ test('Romaji Recall ends after three mistakes and summarizes saved practice', as
   await page.locator('[data-experimental-nav="games"]').click();
   await page.getByRole('button', { name: 'Start the Romaji Recall quiz' }).click();
 
+  await expect(page.locator('.romaji-quiz-lives')).toHaveAttribute('aria-label', '3 lives left');
   for (let mistake = 1; mistake <= 3; mistake++) {
     const prompt = page.locator('#romajiQuizPrompt');
     await expect(prompt).toBeVisible();
@@ -83,6 +84,7 @@ test('Romaji Recall ends after three mistakes and summarizes saved practice', as
       buttons.findIndex(button => button.textContent?.trim() !== answer), correctAnswer);
     await options.nth(wrongIndex).click();
     await expect(page.locator('[data-quiz-feedback]')).toContainText(`the answer is ${correctAnswer}`);
+    await expect(page.locator('.romaji-quiz-lives strong')).toHaveText(String(3 - mistake));
 
     if (mistake < 3) await expect(page.locator('.romaji-quiz-card-top')).toContainText(`WORD ${mistake + 1}`, { timeout: 5000 });
   }
@@ -92,6 +94,7 @@ test('Romaji Recall ends after three mistakes and summarizes saved practice', as
   await expect(summary.locator('.romaji-quiz-summary-stats strong').nth(0)).toHaveText('3');
   await expect(summary.locator('.romaji-quiz-summary-stats strong').nth(1)).toHaveText('0');
   await expect(summary.locator('.romaji-quiz-summary-stats strong').nth(2)).toHaveText('3');
+  await expect(summary.locator('.romaji-quiz-summary-stats strong').nth(3)).toHaveText('0');
   await expect(summary).toContainText('Your attempts still count as practice.');
 
   const totalAnswers = await page.evaluate(() => {
@@ -100,6 +103,34 @@ test('Romaji Recall ends after three mistakes and summarizes saved practice', as
     return meta.totalAnswers || 0;
   });
   expect(totalAnswers).toBeGreaterThanOrEqual(3);
+});
+
+test('quitting Romaji Recall shows a summary with remaining lives', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Explore Journey', exact: true }).click();
+  await page.locator('[data-experimental-nav="games"]').click();
+  await page.getByRole('button', { name: 'Start the Romaji Recall quiz' }).click();
+  await expect(page.locator('.romaji-quiz-lives')).toHaveAttribute('aria-label', '3 lives left');
+
+  const meaning = await page.locator('#romajiQuizPrompt').textContent();
+  const correctAnswer = await page.evaluate(prompt => {
+    const policy = (window as Window & {
+      KaishiActivityPolicy?: { kotobaCheckpoint?: { romajiQuiz?: { words?: () => Array<{ meaning: string; romaji: string }> } } };
+    }).KaishiActivityPolicy?.kotobaCheckpoint?.romajiQuiz;
+    return policy?.words?.().find(word => word.meaning === prompt)?.romaji;
+  }, meaning);
+  expect(correctAnswer).toBeTruthy();
+  await page.locator('.romaji-quiz-option').filter({ hasText: correctAnswer! }).click();
+  await expect(page.locator('.romaji-quiz-card-top')).toContainText('WORD 2');
+  await page.getByRole('button', { name: 'Quit & summary' }).click();
+
+  const summary = page.locator('.romaji-quiz-summary');
+  await expect(summary).toBeVisible();
+  await expect(page.locator('.romaji-quiz-heading')).toContainText('You chose to finish this round');
+  await expect(summary.locator('.romaji-quiz-summary-stats strong').nth(0)).toHaveText('1');
+  await expect(summary.locator('.romaji-quiz-summary-stats strong').nth(1)).toHaveText('1');
+  await expect(summary.locator('.romaji-quiz-summary-stats strong').nth(2)).toHaveText('0');
+  await expect(summary.locator('.romaji-quiz-summary-stats strong').nth(3)).toHaveText('3');
 });
 
 test('Romaji Recall adds the next lesson after every word in the current expansion is practised twice', async ({ page }) => {

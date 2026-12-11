@@ -65,6 +65,7 @@ export function applyRuntimeConfig(config: RuntimeConfig): void {
   toggleFeature('[data-experimental-nav="games"]', config.features.games);
   toggleFeature('[data-experimental-nav="community"]', config.features.community);
   toggleFeature('[data-experimental-nav="progress"]', config.features.japanReady);
+  toggleFeature('[data-games-romaji]', config.features.romajiRecall);
   toggleFeature('[data-games-checkpoint]', config.features.signalDesk);
   toggleFeature('[data-device-repair-launch]', config.features.deviceRepair);
   document.dispatchEvent(new CustomEvent('kaishi-runtime-config-changed', { detail: config }));

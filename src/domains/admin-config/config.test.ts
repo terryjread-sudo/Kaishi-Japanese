@@ -22,6 +22,12 @@ describe('live application configuration', () => {
     expect(parseRuntimeConfig(olderConfig).avatarUnlocks).toEqual(DEFAULT_RUNTIME_CONFIG.avatarUnlocks);
   });
 
+  it('keeps Romaji Recall enabled for existing published configurations', () => {
+    const olderConfig = structuredClone(DEFAULT_RUNTIME_CONFIG);
+    delete (olderConfig.features as Partial<typeof olderConfig.features>).romajiRecall;
+    expect(parseRuntimeConfig(olderConfig).features.romajiRecall).toBe(true);
+  });
+
   it('rejects unsafe avatar unlock limits', () => {
     expect(runtimeConfigSchema.safeParse({ ...DEFAULT_RUNTIME_CONFIG, avatarUnlocks: { ...DEFAULT_RUNTIME_CONFIG.avatarUnlocks, journeyGirlRhythmDays: -1 } }).success).toBe(false);
   });
