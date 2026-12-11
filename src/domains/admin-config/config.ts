@@ -14,6 +14,7 @@ export const runtimeConfigSchema = z.object({
   }),
   features: z.object({
     games: z.boolean(),
+    romajiRecall: z.boolean().default(true),
     signalDesk: z.boolean(),
     deviceRepair: z.boolean(),
     japanReady: z.boolean(),
@@ -61,7 +62,7 @@ export interface RuntimeConfigRecord {
 export const DEFAULT_RUNTIME_CONFIG: RuntimeConfig = {
   schemaVersion: 1,
   announcement: { enabled: false, title: '', message: '', linkLabel: '', linkUrl: '' },
-  features: { games: true, signalDesk: true, deviceRepair: true, japanReady: true, community: true },
+  features: { games: true, romajiRecall: true, signalDesk: true, deviceRepair: true, japanReady: true, community: true },
   gameHub: {
     heading: 'Choose a Japanese challenge',
     introduction: 'Each game strengthens your Kaishi learning record.',

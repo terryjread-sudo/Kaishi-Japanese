@@ -4,7 +4,7 @@ import { installAdminConfigPanel } from './admin-config-panel';
 describe('admin live application panel', () => {
   beforeEach(() => {
     localStorage.clear();
-    document.body.innerHTML = '<p id="adminConfigStatus"></p><div id="adminConfigRoot"></div><button data-experimental-nav="games"></button><button data-experimental-nav="community"></button><button data-experimental-nav="progress"></button>';
+    document.body.innerHTML = '<p id="adminConfigStatus"></p><div id="adminConfigRoot"></div><button data-experimental-nav="games"></button><button data-experimental-nav="community"></button><button data-experimental-nav="progress"></button><button data-games-romaji></button>';
     installAdminConfigPanel();
   });
 
@@ -21,5 +21,15 @@ describe('admin live application panel', () => {
     document.querySelector<HTMLButtonElement>('#adminConfigPreview')!.click();
     expect(document.querySelector('#runtimeAnnouncement')?.textContent).toContain('Service update');
     expect(document.querySelector('#adminConfigStatus')?.textContent).toContain('Preview applied');
+  });
+
+  it('exposes Romaji Recall availability in Live App preview', async () => {
+    window.dispatchEvent(new Event('kaishi-admin-config-open'));
+    await new Promise(resolve => window.setTimeout(resolve, 0));
+    const toggle = document.querySelector<HTMLInputElement>('#adminFeatureRomaji')!;
+    expect(toggle.checked).toBe(true);
+    toggle.checked = false;
+    document.querySelector<HTMLButtonElement>('#adminConfigPreview')!.click();
+    expect(document.querySelector<HTMLButtonElement>('[data-games-romaji]')?.hidden).toBe(true);
   });
 });

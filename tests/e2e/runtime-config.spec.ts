@@ -22,6 +22,27 @@ test('cached live controls customise learner entry points without a deployment',
   await expect(page.locator('[data-experimental-nav="community"]')).toBeHidden();
   await page.locator('[data-experimental-nav="games"]').click();
   await expect(page.locator('.game-hub-heading')).toContainText('Choose today’s mission');
+  await expect(page.locator('[data-games-romaji]')).toBeVisible();
   await expect(page.locator('[data-games-checkpoint]')).toContainText('Listening Bureau');
   await expect(page.locator('.game-hub [data-device-repair-launch]')).toHaveCount(0);
+});
+
+test('cached live controls can disable Romaji Recall independently', async ({ page }) => {
+  await page.route('**/rest/v1/rpc/get_kaishi_runtime_config', route => route.abort());
+  await page.addInitScript(() => {
+    window.localStorage.setItem('kq-runtime-config-cache-v1', JSON.stringify({
+      revision: 8,
+      config: {
+        schemaVersion: 1,
+        announcement: { enabled: false, title: '', message: '', linkLabel: '', linkUrl: '' },
+        features: { games: true, romajiRecall: false, signalDesk: true, deviceRepair: true, japanReady: true, community: true },
+        gameHub: { heading: 'Games', introduction: '', signalTitle: 'Signal Desk', signalDescription: '', deviceTitle: 'Device Repair', deviceDescription: '' },
+        support: { enabled: false, label: '', url: '' },
+      },
+    }));
+  });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Explore Journey', exact: true }).click();
+  await page.locator('[data-experimental-nav="games"]').click();
+  await expect(page.locator('[data-games-romaji]')).toHaveCount(0);
 });

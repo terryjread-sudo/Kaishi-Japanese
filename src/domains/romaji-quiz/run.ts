@@ -26,6 +26,7 @@ export interface RomajiQuizMotivation {
 }
 
 export const ROMAJI_QUIZ_CORRECT_ANSWERS_TO_UNLOCK = 2;
+export const ROMAJI_QUIZ_STARTING_LIVES = 3;
 
 const MOTIVATION_MILESTONES: readonly RomajiQuizMotivation[] = [
   { level: 1, image: 'media/guides/sensei/sensei-encouraging.webp', message: 'Five minutes of focused practice! You’re doing great—keep it up!' },
