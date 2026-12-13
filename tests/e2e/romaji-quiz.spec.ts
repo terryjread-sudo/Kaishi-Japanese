@@ -2,6 +2,16 @@ import { expect, test } from '@playwright/test';
 
 test.setTimeout(60_000);
 
+async function resetDailyPromptDismissal(page: import('@playwright/test').Page): Promise<void> {
+  await page.addInitScript(() => {
+    const key = 'kq-profile-v1:guest:kq-meta';
+    const meta = JSON.parse(localStorage.getItem(key) || '{}') as { romajiQuizPromptDate?: string };
+    meta.romajiQuizPromptDate = '2000-01-01';
+    localStorage.setItem(key, JSON.stringify(meta));
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+}
+
 test('Romaji Recall grades answers, reveals misses, and advances through swipe cards', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Explore Journey', exact: true }).click();
@@ -193,11 +203,13 @@ test('quitting Romaji Recall shows a summary with remaining lives', async ({ pag
 
 test('daily Journey prompt stays dismissed for the date and returns on a later date', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await resetDailyPromptDismissal(page);
   await page.getByRole('button', { name: 'Explore Journey', exact: true }).click();
 
   const prompt = page.locator('#romajiDailyChallengePrompt');
   await expect(prompt).toBeVisible({ timeout: 5000 });
-  await prompt.getByRole('button', { name: 'Dismiss for today' }).click();
+  await expect(page.locator('#experimentalProfile + #romajiDailyChallengePrompt')).toBeVisible();
+  await prompt.getByRole('button', { name: 'Dismiss today’s challenge' }).click();
   await expect(prompt).not.toBeVisible();
 
   const nav = page.getByRole('navigation', { name: 'Primary navigation' });
@@ -223,8 +235,24 @@ test('daily Journey prompt stays dismissed for the date and returns on a later d
   await expect(page.locator('#romajiDailyChallengePrompt')).toBeVisible({ timeout: 5000 });
 });
 
+test('daily Journey prompt opens today’s challenge directly', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await resetDailyPromptDismissal(page);
+  await page.getByRole('button', { name: 'Explore Journey', exact: true }).click();
+
+  const prompt = page.locator('#romajiDailyChallengePrompt');
+  await expect(prompt).toBeVisible({ timeout: 5000 });
+  await prompt.getByRole('button', { name: /Today’s challenge/ }).click();
+
+  const quiz = page.locator('.romaji-quiz-shell[data-quiz-mode="daily"]');
+  await expect(quiz).toBeVisible();
+  await expect(quiz.locator('.romaji-quiz-kicker')).toContainText('DAILY CHALLENGE');
+  await expect(quiz.locator('h1')).toHaveText('Romaji Recall Challenge');
+});
+
 test('daily challenge card opens the challenge and lets learners preview before sharing', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await resetDailyPromptDismissal(page);
   await page.getByRole('button', { name: 'Explore Journey', exact: true }).click();
   await expect(page.locator('#romajiDailyChallengePrompt')).toBeVisible({ timeout: 5000 });
   await page.locator('[data-experimental-nav="games"]').click();
@@ -241,7 +269,14 @@ test('daily challenge card opens the challenge and lets learners preview before 
       __romajiChallengePayload?: { friendIds: string[]; date: string; themeId: string; correct: number; total: number };
     };
     if (!browser.KaishiCloud) throw new Error('The cloud bridge is unavailable.');
-    browser.KaishiCloud.listChallengeFriends = async () => [{ id: '550e8400-e29b-41d4-a716-446655440000', displayName: 'Aiko' }];
+    browser.KaishiCloud.listChallengeFriends = async () => [
+      { id: '550e8400-e29b-41d4-a716-446655440000', displayName: 'Aiko' },
+      { id: '550e8400-e29b-41d4-a716-446655440001', displayName: 'Emi' },
+      { id: '550e8400-e29b-41d4-a716-446655440002', displayName: 'Hana' },
+      { id: '550e8400-e29b-41d4-a716-446655440003', displayName: 'Ken' },
+      { id: '550e8400-e29b-41d4-a716-446655440004', displayName: 'Mika' },
+      { id: '550e8400-e29b-41d4-a716-446655440005', displayName: 'Ren' },
+    ];
     browser.KaishiCloud.sendRomajiChallengeEmail = async payload => {
       browser.__romajiChallengePayload = payload;
       return { sent: 1, skipped: 0, failed: 0 };
@@ -269,6 +304,17 @@ test('daily challenge card opens the challenge and lets learners preview before 
   const dialog = page.locator('[data-quiz-share-dialog]');
   await expect(dialog).toBeVisible();
   await dialog.getByLabel('Aiko').check();
+  await dialog.getByLabel('Emi').check();
+  await dialog.getByLabel('Hana').check();
+  await dialog.getByLabel('Ken').check();
+  await dialog.getByLabel('Mika').check();
+  await dialog.getByLabel('Ren').click();
+  await expect(dialog.getByLabel('Ren')).not.toBeChecked();
+  await expect(dialog.locator('[data-share-status]')).toHaveText('You can select up to 5 friends per share.');
+  await dialog.getByLabel('Emi').uncheck();
+  await dialog.getByLabel('Hana').uncheck();
+  await dialog.getByLabel('Ken').uncheck();
+  await dialog.getByLabel('Mika').uncheck();
   await dialog.getByRole('button', { name: 'Preview email' }).click();
   const preview = dialog.locator('[data-share-preview]');
   await expect(preview).toContainText('To: Aiko');

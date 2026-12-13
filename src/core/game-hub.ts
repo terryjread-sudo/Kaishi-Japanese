@@ -12,7 +12,7 @@ interface RomajiQuizPort {
 }
 interface RomajiQuizFriend { id: string; displayName: string }
 interface RomajiChallengeEmailPayload { friendIds: string[]; date: string; themeId: string; correct: number; total: number }
-interface RomajiChallengeEmailResult { sent: number; skipped: number; failed: number }
+interface RomajiChallengeEmailResult { sent: number; skipped: number; failed: number; rateLimited?: boolean }
 type HubHost = { show?: (id: string) => void; romajiQuiz?: RomajiQuizPort };
 const host = (): HubHost => ((window as Window & { KaishiActivityPolicy?: { kotobaCheckpoint?: HubHost } }).KaishiActivityPolicy?.kotobaCheckpoint ?? {});
 const root = () => document.querySelector<HTMLElement>('#gameHubRoot');
@@ -68,6 +68,7 @@ function startRomajiQuiz(mode: 'regular' | 'daily' = 'regular'): void {
   dailyChallenge = null;
   quizRandom = Math.random;
   if (!getRuntimeConfig().features.romajiRecall) { render(); return; }
+  host().show?.('gameHub');
   const port = host().romajiQuiz;
   if (!port?.words || !port.recordAnswer) {
     showQuizError('The vocabulary quiz is unavailable right now. Please return to Games and try again.');
@@ -278,7 +279,7 @@ function renderQuizSummary(reason: 'lives' | 'quit'): void {
           <div class="romaji-quiz-share-content">
             <span class="eyebrow">Daily challenge</span>
             <h2 id="romajiQuizShareTitle">Choose friends to challenge</h2>
-            <p>Select accepted friends. You’ll review the email before sending.</p>
+            <p>Select up to 5 accepted friends per share. To prevent abuse, this account can send no more than 5 challenge emails in any 24-hour period. You’ll review the email before sending.</p>
             <div class="romaji-quiz-share-friends" data-share-friends></div>
             <pre class="romaji-quiz-share-preview" data-share-preview hidden></pre>
             <p class="romaji-quiz-share-status" data-share-status role="status" aria-live="polite"></p>
@@ -335,10 +336,15 @@ function bindChallengeSharing(
       previewButton.disabled = false;
       friendsTarget.querySelectorAll<HTMLInputElement>('[data-share-friend]').forEach(input => {
         input.addEventListener('change', () => {
+          const selectedFriends = friendsTarget.querySelectorAll<HTMLInputElement>('[data-share-friend]:checked');
+          if (selectedFriends.length > 5) {
+            input.checked = false;
+            status.textContent = 'You can select up to 5 friends per share.';
+          }
           preview.hidden = true;
           sendButton.hidden = true;
           previewedFriendIds = [];
-          status.textContent = '';
+          if (selectedFriends.length <= 5) status.textContent = '';
         });
       });
     } catch (error) {
@@ -381,6 +387,7 @@ function bindChallengeSharing(
       const parts = [`${result.sent} email${result.sent === 1 ? '' : 's'} sent`];
       if (result.skipped) parts.push(`${result.skipped} skipped (opted out or already sent)`);
       if (result.failed) parts.push(`${result.failed} failed`);
+      if (result.rateLimited) parts.push('The 5-email limit for the last 24 hours was reached');
       status.textContent = `${parts.join('. ')}.`;
       sendButton.hidden = true;
     } catch (error) {

@@ -47,6 +47,8 @@ or add it to browser configuration.
    `migrations/20260905_email_programs.sql`, then
    `migrations/20260906_milestone_email_programs.sql`, then
    `migrations/20261024_daily_word_email.sql`, in the Supabase SQL Editor.
+   Run `migrations/20261213_romaji_challenge_share_limits.sql` to enable the
+   atomic challenge-email quota.
    Run `migrations/20260907_admin_operational_logs.sql` to enable the Admin
    email-delivery and Supabase-issue logs.
 3. Deploy the owner-mail function with `supabase functions deploy admin-email`.
@@ -79,6 +81,11 @@ emails for a first lesson, 10 mastered words, each completed chapter, and 3,
 deterministic vocabulary word at 07:00 Europe/London to every member who
 has learning emails enabled. Resetting learning progress starts a new
 milestone cycle, so learners can earn the same celebrations again.
+
+Daily Romaji challenge sharing is limited server-side to five email attempts
+per account in any rolling 24-hour period. The daily campaign key also prevents
+re-sending to the same friend for the same challenge day; failed attempts are
+not automatically retried.
 
 ## Security model
 
