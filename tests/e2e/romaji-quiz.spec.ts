@@ -57,6 +57,64 @@ test('Romaji Recall grades answers, reveals misses, and advances through swipe c
   expect(progress.totalCorrect).toBeGreaterThanOrEqual(1);
 });
 
+test('daily Romaji challenge reuses its theme and word set and records ordinary practice', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Explore Journey', exact: true }).click();
+  await page.locator('[data-experimental-nav="games"]').click();
+  await page.getByRole('button', { name: 'Start today’s themed Romaji Recall challenge' }).click();
+
+  const challenge = page.locator('[data-quiz-mode="daily"]');
+  await expect(challenge).toBeVisible();
+  const theme = challenge.locator('[data-daily-theme]');
+  await expect(theme).toContainText('DAILY CHALLENGE');
+  const themeId = (await theme.getAttribute('data-daily-theme')) || '';
+  expect(themeId).not.toBe('');
+  const firstMeaning = await page.locator('#romajiQuizPrompt').textContent();
+  const options = await page.locator('.romaji-quiz-option').allTextContents();
+  const initialState = await page.evaluate(() => {
+    const meta = JSON.parse(localStorage.getItem('kq-profile-v1:guest:kq-meta') || '{}') as {
+      totalAnswers?: number;
+      romajiQuizDailyChallenge?: { date?: string; themeId?: string; wordIds?: string[] };
+    };
+    return {
+      totalAnswers: meta.totalAnswers || 0,
+      challenge: meta.romajiQuizDailyChallenge,
+      eligibleWords: (window as Window & {
+        KaishiActivityPolicy?: {
+          kotobaCheckpoint?: { romajiQuiz?: { words?: () => Array<{ id: string; topicId?: string }> } };
+        };
+      }).KaishiActivityPolicy?.kotobaCheckpoint?.romajiQuiz?.words?.() || [],
+    };
+  });
+  expect(initialState.challenge?.themeId).toBe(themeId);
+  expect(initialState.challenge?.wordIds?.length).toBeGreaterThanOrEqual(3);
+  expect(initialState.challenge?.wordIds?.every(id => initialState.eligibleWords.some(word => word.id === id))).toBe(true);
+
+  const correctAnswer = await page.evaluate(meaning => {
+    const policy = (window as Window & {
+      KaishiActivityPolicy?: { kotobaCheckpoint?: { romajiQuiz?: { words?: () => Array<{ meaning: string; romaji: string }> } } };
+    }).KaishiActivityPolicy?.kotobaCheckpoint?.romajiQuiz;
+    return policy?.words?.().find(word => word.meaning === meaning)?.romaji;
+  }, firstMeaning);
+  expect(correctAnswer).toBeTruthy();
+  await page.locator('.romaji-quiz-option').filter({ hasText: correctAnswer! }).click();
+  await expect(page.locator('.romaji-quiz-card-top')).toContainText('WORD 2');
+
+  const answersAfterChallenge = await page.evaluate(() => {
+    const meta = JSON.parse(localStorage.getItem('kq-profile-v1:guest:kq-meta') || '{}') as { totalAnswers?: number };
+    return meta.totalAnswers || 0;
+  });
+  expect(answersAfterChallenge).toBe(initialState.totalAnswers + 1);
+  await page.getByRole('button', { name: 'Quit & summary' }).click();
+  await expect(page.locator('.romaji-quiz-heading')).toContainText('You can replay today’s theme');
+  await page.getByRole('button', { name: 'Play again' }).click();
+
+  await expect(page.locator('[data-quiz-mode="daily"]')).toBeVisible();
+  await expect(page.locator('[data-daily-theme]')).toHaveAttribute('data-daily-theme', themeId);
+  await expect(page.locator('#romajiQuizPrompt')).toHaveText(firstMeaning!);
+  expect(await page.locator('.romaji-quiz-option').allTextContents()).toEqual(options);
+});
+
 test('Romaji Recall ends after three mistakes and summarizes saved practice', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Explore Journey', exact: true }).click();

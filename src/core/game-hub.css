@@ -32,3 +32,5 @@
 @media(prefers-reduced-motion:reduce){.romaji-quiz-card,.romaji-quiz-card.is-leaving{animation:none}.romaji-quiz-option{transition:none}}
 .romaji-quiz-lives{border-color:#e4b7a9!important}.romaji-quiz-lives strong{color:#a42e2a}
 @media(max-width:620px){.romaji-quiz-heading{gap:10px}.romaji-quiz-stats span{min-width:52px;padding-inline:7px}}
+.game-hub-card--challenge::after{position:absolute;right:16px;top:13px;color:#17255412;content:'日';font-family:Georgia,serif;font-size:5.5rem;font-weight:800;line-height:1}
+@media(max-width:620px){.game-hub-card--challenge::after{font-size:4.5rem}}

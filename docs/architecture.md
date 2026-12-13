@@ -31,4 +31,5 @@ The first migrated boundary is test-learner activity launching. Next are restore
 - Persisted structures require a schema version, runtime validation, and an explicit migration for incompatible changes.
 - New modules may call legacy code only through a named port or compatibility bridge.
 - The Games hub's Romaji quiz uses the existing `KaishiActivityPolicy.kotobaCheckpoint.romajiQuiz` port to select eligible Journey vocabulary and record answers through the normal progress grader; the quiz itself adds no separate progress store. Correct meaning answers saved in that shared progress unlock successive Journey lessons for quiz practice after every word in the current expansion lesson has two correct answers.
+- Romaji Recall's optional daily challenge reuses the curriculum topic IDs exposed through that port. Its local-date theme and eligible word IDs are saved in the learner's existing profile metadata so same-day replays stay consistent; challenge answers still use the standard progress grader.
 - New global variables, direct storage access outside `src/platform/`, and duplicated asset lists are CI violations.
