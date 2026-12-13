@@ -2506,8 +2506,10 @@ const romajiQuizPolicy={
   const expansionIndex=firstUnpractised===null?Math.max(0,lessonCount-1):firstUnpractised;
   const baseWords=[...chapterWords(0),...introducedWords()],baseIds=new Set(baseWords.map(word=>word.id)),eligible=new Map(baseWords.map(word=>[word.id,{word,newlyUnlocked:false}]));
   for(let lessonIndex=1;lessonIndex<=expansionIndex;lessonIndex++)for(const word of chapterWords(lessonIndex))eligible.set(word.id,{word,newlyUnlocked:!baseIds.has(word.id)});
-  return [...eligible.values()].map(({word,newlyUnlocked})=>({id:word.id,meaning:String(word.meaning||''),romaji:String(word._anki?.romaji||word.romaji||''),newlyUnlocked}));
+  return [...eligible.values()].map(({word,newlyUnlocked})=>({id:word.id,meaning:String(word.meaning||''),romaji:String(word._anki?.romaji||word.romaji||''),topicId:String(topicForWord(word).id||''),newlyUnlocked}));
  },
+ getDailyChallenge:()=>meta.romajiQuizDailyChallenge||null,
+ saveDailyChallenge:challenge=>{meta.romajiQuizDailyChallenge=challenge;save()},
  recordAnswer:(wordId,correct)=>{
   const word=vocab.find(item=>item.id===wordId);
   if(!word)throw new Error('This vocabulary word is no longer available.');

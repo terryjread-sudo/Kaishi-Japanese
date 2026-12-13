@@ -1,16 +1,20 @@
 import './game-hub.css';
-import { createRomajiQuizQuestion, eligibleRomajiQuizWords, motivationForElapsedTime, ROMAJI_QUIZ_STARTING_LIVES, type RomajiQuizQuestion, type RomajiQuizWord } from '../domains/romaji-quiz/run';
+import { createRomajiQuizQuestion, eligibleRomajiQuizWords, motivationForElapsedTime, resolveDailyRomajiQuizChallenge, seededRomajiQuizRandom, ROMAJI_QUIZ_STARTING_LIVES, type RomajiQuizDailyChallengeRecord, type RomajiQuizQuestion, type RomajiQuizWord } from '../domains/romaji-quiz/run';
 import { getRuntimeConfig } from '../platform/runtime-config';
 
 interface RomajiQuizPort {
   words?: () => RomajiQuizWord[];
   recordAnswer?: (wordId: string, correct: boolean) => void;
+  getDailyChallenge?: () => unknown;
+  saveDailyChallenge?: (record: RomajiQuizDailyChallengeRecord) => void;
 }
 type HubHost = { show?: (id: string) => void; romajiQuiz?: RomajiQuizPort };
 const host = (): HubHost => ((window as Window & { KaishiActivityPolicy?: { kotobaCheckpoint?: HubHost } }).KaishiActivityPolicy?.kotobaCheckpoint ?? {});
 const root = () => document.querySelector<HTMLElement>('#gameHubRoot');
 let quizWords: RomajiQuizWord[] = [];
+let dailyChallenge: ReturnType<typeof resolveDailyRomajiQuizChallenge> = null;
 let question: RomajiQuizQuestion | null = null;
+let quizRandom: () => number = Math.random;
 let seenPromptIds = new Set<string>();
 let quizAnswers = 0;
 let quizCorrect = 0;
@@ -47,8 +51,17 @@ function openCheckpoint() {
   window.dispatchEvent(new Event('kaishi-sensei-desk-host-ready'));
 }
 
-function startRomajiQuiz(): void {
+function localDateKey(date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function startRomajiQuiz(mode: 'regular' | 'daily' = 'regular'): void {
   clearQuizTimers();
+  dailyChallenge = null;
+  quizRandom = Math.random;
   if (!getRuntimeConfig().features.romajiRecall) { render(); return; }
   const port = host().romajiQuiz;
   if (!port?.words || !port.recordAnswer) {
@@ -61,7 +74,26 @@ function startRomajiQuiz(): void {
     showQuizError('Your vocabulary could not be loaded. Please return to Games and try again.');
     return;
   }
-  if (!createRomajiQuizQuestion(quizWords)) {
+  if (mode === 'daily') {
+    if (!port.getDailyChallenge || !port.saveDailyChallenge) {
+      showQuizError('The daily challenge is unavailable right now. Please return to Games and try again.');
+      return;
+    }
+    try {
+      dailyChallenge = resolveDailyRomajiQuizChallenge(quizWords, localDateKey(), port.getDailyChallenge());
+      if (!dailyChallenge) {
+        showQuizError('Today’s themed challenge needs a few more eligible words. Keep practicing in Romaji Recall and check back soon.');
+        return;
+      }
+      if (!dailyChallenge.reused) port.saveDailyChallenge(dailyChallenge.record);
+    } catch (error) {
+      showQuizError(error instanceof Error
+        ? `Today’s challenge could not be prepared: ${error.message}`
+        : 'Today’s challenge could not be prepared. Please return to Games and try again.');
+      return;
+    }
+    quizRandom = seededRomajiQuizRandom(`${dailyChallenge.record.date}:${dailyChallenge.theme.id}`);
+  } else if (!createRomajiQuizQuestion(quizWords)) {
     showQuizError('There are not enough distinct Romaji words for a quiz yet. Learn a few more words and come back.');
     return;
   }
@@ -84,6 +116,8 @@ function startRomajiQuiz(): void {
 function showQuizError(message: string): void {
   clearQuizTimers();
   quizActive = false;
+  dailyChallenge = null;
+  quizRandom = Math.random;
   const target = root();
   if (!target) return;
   target.innerHTML = `<main class="romaji-quiz-shell"><button type="button" class="romaji-quiz-back" data-quiz-back>← Games</button><section class="romaji-quiz-error" role="alert"><span aria-hidden="true">文</span><h1>Romaji Recall</h1><p>${escapeHtml(message)}</p></section></main>`;
@@ -91,10 +125,11 @@ function showQuizError(message: string): void {
 }
 
 function nextQuestion(): void {
-  question = createRomajiQuizQuestion(quizWords, Math.random, seenPromptIds);
+  const promptWords = dailyChallenge?.words ?? quizWords;
+  question = createRomajiQuizQuestion(promptWords, quizRandom, seenPromptIds, promptWords);
   if (!question && seenPromptIds.size) {
     seenPromptIds.clear();
-    question = createRomajiQuizQuestion(quizWords);
+    question = createRomajiQuizQuestion(promptWords, quizRandom, seenPromptIds, promptWords);
   }
   if (!question) {
     showQuizError('A new question could not be prepared. Please return to Games and try again.');
@@ -113,10 +148,10 @@ function renderQuestion(): void {
     labeledNewWordIds.add(question.word.id);
     newWordsSeen.add(question.word.id);
   }
-  target.innerHTML = `<main class="romaji-quiz-shell">
+  target.innerHTML = `<main class="romaji-quiz-shell" data-quiz-mode="${dailyChallenge ? 'daily' : 'regular'}">
     <header class="romaji-quiz-heading">
       <button type="button" class="romaji-quiz-back" data-quiz-finish>Quit &amp; summary</button>
-      <div><span class="romaji-quiz-kicker">GAMES · WORD PLAY</span><h1>Romaji Recall</h1><p>Choose the Japanese reading that matches the English.</p></div>
+      <div><span class="romaji-quiz-kicker"${dailyChallenge ? ` data-daily-theme="${escapeHtml(dailyChallenge.theme.id)}"` : ''}>${dailyChallenge ? `DAILY CHALLENGE · ${escapeHtml(dailyChallenge.theme.title)}` : 'GAMES · WORD PLAY'}</span><h1>${dailyChallenge ? 'Romaji Recall Challenge' : 'Romaji Recall'}</h1><p>Choose the Japanese reading that matches the English.</p></div>
       <div class="romaji-quiz-stats" aria-label="Quiz score">
         <span><strong>${quizCorrect}</strong><small>correct</small></span>
         <span><strong>${accuracy}%</strong><small>accuracy</small></span>
@@ -133,7 +168,7 @@ function renderQuestion(): void {
       </div>
       <p class="romaji-quiz-feedback" data-quiz-feedback role="status" aria-live="polite"></p>
     </section>
-    <p class="romaji-quiz-footnote">From Lesson 1, words you’ve unlocked, and what’s next in your Journey.</p>
+    <p class="romaji-quiz-footnote">${dailyChallenge ? `Today’s theme: ${escapeHtml(dailyChallenge.theme.title)}. Your answers count toward normal Journey progress.` : 'From Lesson 1, words you’ve unlocked, and what’s next in your Journey.'}</p>
   </main>`;
   target.querySelector('[data-quiz-finish]')?.addEventListener('click', () => renderQuizSummary('quit'));
   target.querySelectorAll<HTMLButtonElement>('[data-quiz-option]').forEach(button => {
@@ -210,10 +245,10 @@ function renderQuizSummary(reason: 'lives' | 'quit'): void {
   const accuracy = quizAnswers ? Math.round((quizCorrect / quizAnswers) * 100) : 0;
   const elapsedSeconds = Math.max(0, Math.round((Date.now() - quizStartedAt) / 1000));
   const elapsed = `${Math.floor(elapsedSeconds / 60)}m ${elapsedSeconds % 60}s`;
-  target.innerHTML = `<main class="romaji-quiz-shell">
+  target.innerHTML = `<main class="romaji-quiz-shell" data-quiz-mode="${dailyChallenge ? 'daily' : 'regular'}">
     <header class="romaji-quiz-heading">
       <button type="button" class="romaji-quiz-back" data-quiz-games>← Games</button>
-      <div><span class="romaji-quiz-kicker">SESSION COMPLETE</span><h1>${reason === 'lives' ? 'Lovely effort!' : 'Session wrapped up!'}</h1><p>${reason === 'lives' ? 'You used all three lives. Every answer has been added to your learning progress.' : 'You chose to finish this round. Here is what you practiced.'}</p></div>
+      <div><span class="romaji-quiz-kicker">${dailyChallenge ? `DAILY CHALLENGE · ${escapeHtml(dailyChallenge.theme.title)}` : 'SESSION COMPLETE'}</span><h1>${dailyChallenge ? (reason === 'lives' ? 'Challenge complete!' : 'Challenge wrapped up!') : (reason === 'lives' ? 'Lovely effort!' : 'Session wrapped up!')}</h1><p>${dailyChallenge ? 'Your answers count toward your regular Journey progress. You can replay today’s theme whenever you like.' : (reason === 'lives' ? 'You used all three lives. Every answer has been added to your learning progress.' : 'You chose to finish this round. Here is what you practiced.')}</p></div>
     </header>
     <section class="romaji-quiz-summary" aria-labelledby="romajiQuizSummaryTitle">
       <span class="romaji-quiz-summary-mark" aria-hidden="true">文</span>
@@ -232,7 +267,7 @@ function renderQuizSummary(reason: 'lives' | 'quit'): void {
       <div class="romaji-quiz-summary-actions"><button type="button" data-quiz-restart>Play again</button><button type="button" data-quiz-games>Back to Games</button></div>
     </section>
   </main>`;
-  target.querySelector('[data-quiz-restart]')?.addEventListener('click', startRomajiQuiz);
+  target.querySelector('[data-quiz-restart]')?.addEventListener('click', () => startRomajiQuiz(dailyChallenge ? 'daily' : 'regular'));
   target.querySelectorAll('[data-quiz-games]').forEach(button => button.addEventListener('click', () => { endQuiz(); render(); }));
 }
 
@@ -259,6 +294,8 @@ function endQuiz(): void {
   clearQuizTimers();
   quizActive = false;
   question = null;
+  dailyChallenge = null;
+  quizRandom = Math.random;
   quizWords = [];
   seenPromptIds.clear();
   labeledNewWordIds.clear();
@@ -271,14 +308,17 @@ function render() {
   clearQuizTimers();
   quizActive = false;
   question = null;
+  dailyChallenge = null;
+  quizRandom = Math.random;
   const config = getRuntimeConfig();
   host().show?.('gameHub');
   target.closest<HTMLElement>('#gameHub')?.setAttribute('aria-hidden', 'false');
-  const quiz = config.features.romajiRecall ? `<button type="button" class="game-hub-card game-hub-card--quiz" data-games-romaji aria-label="Start the Romaji Recall quiz"><span class="game-hub-card-icon" aria-hidden="true">文</span><span class="game-hub-card-copy"><small class="game-hub-card-kicker">QUICK PLAY · VOCABULARY</small><strong>Romaji Recall</strong><small>Match English meanings to Japanese readings. Practice what you know and preview what’s next.</small></span><span class="game-hub-card-action">Start quiz <b aria-hidden="true">→</b></span></button>` : '';
+  const quiz = config.features.romajiRecall ? `<button type="button" class="game-hub-card game-hub-card--quiz" data-games-romaji aria-label="Start the Romaji Recall quiz"><span class="game-hub-card-icon" aria-hidden="true">文</span><span class="game-hub-card-copy"><small class="game-hub-card-kicker">QUICK PLAY · VOCABULARY</small><strong>Romaji Recall</strong><small>Match English meanings to Japanese readings. Practice what you know and preview what’s next.</small></span><span class="game-hub-card-action">Start quiz <b aria-hidden="true">→</b></span></button><button type="button" class="game-hub-card game-hub-card--challenge" data-games-romaji-daily aria-label="Start today’s themed Romaji Recall challenge"><span class="game-hub-card-icon" aria-hidden="true">日</span><span class="game-hub-card-copy"><small class="game-hub-card-kicker">OPTIONAL · DAILY CHALLENGE</small><strong>Today’s Theme</strong><small>A fresh vocabulary theme each day. Play with three lives; every answer helps your Journey progress.</small></span><span class="game-hub-card-action">Play today’s challenge <b aria-hidden="true">→</b></span></button>` : '';
   const signal = config.features.signalDesk ? `<button type="button" class="game-hub-card game-hub-card--signal" data-games-checkpoint><span class="game-hub-card-icon" aria-hidden="true">☎</span><span class="game-hub-card-copy"><small class="game-hub-card-kicker">SECTION K · SIGNAL DESK</small><strong>${escapeHtml(config.gameHub.signalTitle)}</strong><small>${escapeHtml(config.gameHub.signalDescription)}</small></span><span class="game-hub-card-action">Open desk <b aria-hidden="true">→</b></span></button>` : '';
   const repair = config.features.deviceRepair ? `<button type="button" class="game-hub-card game-hub-card--repair" data-device-repair-launch><span class="game-hub-card-icon" aria-hidden="true">⌘</span><span class="game-hub-card-copy"><small class="game-hub-card-kicker">WORKSHOP · DEVICE REPAIR</small><strong>${escapeHtml(config.gameHub.deviceTitle)}</strong><small>${escapeHtml(config.gameHub.deviceDescription)}</small></span><span class="game-hub-card-action">Enter workshop <b aria-hidden="true">→</b></span></button>` : '';
   target.innerHTML = `<main class="game-hub"><header class="game-hub-heading"><span class="eyebrow">Games · ゲーム</span><h1>${escapeHtml(config.gameHub.heading)}</h1><p>${escapeHtml(config.gameHub.introduction)}</p></header><div class="game-hub-grid">${quiz}${signal}${repair}</div><button type="button" class="game-hub-back" data-games-back>← Return to Journey</button></main>`;
-  target.querySelector('[data-games-romaji]')?.addEventListener('click', startRomajiQuiz);
+  target.querySelector('[data-games-romaji]')?.addEventListener('click', () => startRomajiQuiz());
+  target.querySelector('[data-games-romaji-daily]')?.addEventListener('click', () => startRomajiQuiz('daily'));
   target.querySelector('[data-games-checkpoint]')?.addEventListener('click', openCheckpoint);
   target.querySelector('[data-games-back]')?.addEventListener('click', () => host().show?.('journey'));
 }
