@@ -39,15 +39,22 @@
 .romaji-quiz-start:hover,.romaji-quiz-start:focus-visible{background:#263e77;outline:2px solid #d4af37;outline-offset:2px}
 .romaji-quiz-daily-pill{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 14px;border:1px solid #c39b36;border-radius:999px;background:#fff8dc;color:#704b0c;font-size:.8rem;font-weight:850;cursor:pointer}
 .romaji-quiz-daily-pill:hover,.romaji-quiz-daily-pill:focus-visible{background:#ffefb5;outline:2px solid #d4af37;outline-offset:2px}
-.romaji-daily-prompt[open]{position:fixed;z-index:1000;inset:86px 20px auto auto;width:min(380px,calc(100vw - 32px));margin:0;padding:22px;border:1px solid #d4af37;border-radius:18px;background:#fffdf7;color:#172554;box-shadow:0 18px 48px #07152a33}
-.romaji-daily-prompt .eyebrow{color:#a84134;font-size:.7rem;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
-.romaji-daily-prompt h2{margin:8px 0;font-family:Georgia,serif;font-size:1.35rem}
-.romaji-daily-prompt p{margin:0;color:#536174;line-height:1.5}
-.romaji-daily-prompt-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:9px;margin-top:18px}
-.romaji-daily-prompt-actions button{padding:9px 12px;border:1px solid #c8d2dc;border-radius:10px;background:#fff;color:#172554;font-weight:750}
-.romaji-daily-prompt-actions .primary{border-color:#172554;background:#172554;color:#fff}
-@media(max-width:620px){.romaji-daily-prompt[open]{inset:auto 12px calc(112px + env(safe-area-inset-bottom)) 12px;width:auto;padding:17px}.romaji-daily-prompt-actions{justify-content:stretch}.romaji-daily-prompt-actions button{flex:1}}
-@media(max-height:520px) and (orientation:landscape){.romaji-daily-prompt[open]{inset:12px 12px auto auto;width:min(360px,calc(100vw - 24px));padding:14px}.romaji-daily-prompt h2{font-size:1.1rem}.romaji-daily-prompt-actions{margin-top:10px}}
+.romaji-daily-prompt[hidden]{display:none!important}
+.romaji-daily-prompt{position:relative;display:flex;flex:0 1 auto;align-items:center;min-width:0;max-width:230px;padding:0 14px 0 0;border:1px solid #d4af37;border-radius:999px;background:#fffdf7;color:#172554;box-shadow:0 4px 14px #02061730}
+.romaji-daily-prompt-open{display:flex;align-items:center;gap:8px;min-width:0;padding:5px 10px;border:0;border-radius:999px;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.romaji-daily-prompt-open:hover,.romaji-daily-prompt-open:focus-visible{background:#fff3c4;outline:2px solid #d4af37;outline-offset:1px}
+.romaji-daily-prompt-icon{display:grid;flex:0 0 28px;width:28px;height:28px;place-items:center;border-radius:50%;background:#fff3c4;color:#704b0c;font-weight:900}
+.romaji-daily-prompt-copy{display:grid;gap:1px;min-width:0}
+.romaji-daily-prompt-copy strong,.romaji-daily-prompt-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.romaji-daily-prompt-copy strong{font-size:.77rem;font-weight:900}
+.romaji-daily-prompt-copy small{color:#536174;font-size:.64rem}
+.romaji-daily-prompt-dismiss{position:absolute;top:-5px;right:-5px;display:grid;width:20px;height:20px;place-items:center;padding:0;border:1px solid #fff;border-radius:50%;background:#172554;color:#fff;font-size:15px;line-height:1;cursor:pointer;box-shadow:0 1px 5px #02061755}
+.romaji-daily-prompt-dismiss:hover,.romaji-daily-prompt-dismiss:focus-visible{background:#a84134;outline:2px solid #fff;outline-offset:1px}
+@media(max-width:680px){.romaji-daily-prompt{max-width:154px;padding-right:10px}.romaji-daily-prompt-open{gap:5px;padding:4px 7px}.romaji-daily-prompt-icon{flex-basis:23px;width:23px;height:23px}.romaji-daily-prompt-copy small{display:none}.romaji-daily-prompt-copy strong{font-size:.68rem}.romaji-daily-prompt-dismiss{width:18px;height:18px;top:-4px;right:-4px}}
+@media(max-width:400px){.romaji-daily-prompt{max-width:130px;padding-right:8px}.romaji-daily-prompt-open{gap:4px;padding:4px 6px}.romaji-daily-prompt-copy strong{font-size:.62rem}}
+body.experimental-journey-screen-active #appHeader.experimental-journey-enabled:has(#romajiDailyChallengePrompt:not([hidden])){display:flex;pointer-events:none}
+body.experimental-journey-screen-active #appHeader.experimental-journey-enabled:has(#romajiDailyChallengePrompt:not([hidden])) .experimental-profile,body.experimental-journey-screen-active #appHeader.experimental-journey-enabled:has(#romajiDailyChallengePrompt:not([hidden])) #romajiDailyChallengePrompt{pointer-events:auto}
+body.experimental-journey-screen-active #appHeader.experimental-journey-enabled:has(#romajiDailyChallengePrompt:not([hidden])) .experimental-right-group{display:none}
 .romaji-quiz-share{margin-top:22px;padding:18px;border:1px solid #d4af37;border-radius:16px;background:#fffaf0;text-align:left}
 .romaji-quiz-share h3{margin:0 0 6px;font-family:Georgia,serif}
 .romaji-quiz-share p{margin:0 0 12px;color:#536174;line-height:1.5}

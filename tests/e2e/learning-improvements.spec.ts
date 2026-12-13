@@ -274,11 +274,11 @@ test('Japan Ready uses curated words and opens the matching cheat-sheet category
   await page.locator('#experimentalBottomNav [data-experimental-nav="japan-ready"]').click();
   await expect(page.locator('#appHeader')).toBeHidden();
   await page.locator('#japanReadyBack').click();
-  await expect(page.locator('#appHeader')).toBeHidden();
+  await expect(page.locator('#appHeader')).toBeVisible();
   await page.locator('#experimentalBottomNav [data-experimental-nav="community"]').click();
   await expect(page.locator('#appHeader')).toBeVisible();
   await page.locator('#experimentalBottomNav [data-experimental-nav="journey"]').click();
-  await expect(page.locator('#appHeader')).toBeHidden();
+  await expect(page.locator('#appHeader')).toBeVisible();
   await page.locator('#experimentalBottomNav [data-experimental-nav="japan-ready"]').click();
   await expect(page.locator('#appHeader')).toBeHidden();
   await page.locator('#japanReadyScenarioList button').first().click();

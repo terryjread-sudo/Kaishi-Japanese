@@ -6,6 +6,7 @@ const cors = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const MAX_FRIENDS_PER_SHARE = 5;
 const themes: Record<string, string> = {
   "food-drink": "Food & drink",
   introductions: "Introductions & conversation",
@@ -62,7 +63,7 @@ function parseShareRequest(value: unknown): ShareRequest | null {
     Number(correct) > Number(total) ||
     !Array.isArray(friendIds) ||
     friendIds.length < 1 ||
-    friendIds.length > 20 ||
+    friendIds.length > MAX_FRIENDS_PER_SHARE ||
     !friendIds.every(id => typeof id === "string" && UUID.test(id))
   ) return null;
 
@@ -127,11 +128,10 @@ Deno.serve(async request => {
     if (!share) return Response.json({ error: "The challenge share request is invalid or expired." }, { status: 400, headers: cors });
 
     const admin = createClient(supabaseUrl, serviceKey);
-    let sent = 0;
     let skipped = 0;
-    let failed = 0;
-    const uniqueFriendIds = [...new Set(share.friendIds)];
-    for (const friendId of uniqueFriendIds) {
+    const eligibleRecipients = new Map<string, string>();
+    for (const friendId of share.friendIds) {
+      if (friendId === auth.user.id) { skipped++; continue; }
       const { data: relationship, error: relationshipError } = await admin
         .from("kaishi_friend_requests")
         .select("id")
@@ -155,40 +155,31 @@ Deno.serve(async request => {
       const recipientEmail = recipientData.user?.email;
       if (!recipientEmail) { skipped++; continue; }
 
-      const campaignKey = `romaji-daily:${auth.user.id}:${share.date}`;
-      const templateKey = "romaji_daily_challenge_share";
-      let logId: string | null = null;
-      const { data: log, error: logError } = await admin
-        .from("kaishi_email_send_log")
-        .insert({ recipient_id: friendId, sent_by: auth.user.id, template_key: templateKey, campaign_key: campaignKey })
-        .select("id")
-        .maybeSingle();
-      if (logError?.code === "23505") {
-        const { data: prior, error: priorError } = await admin
-          .from("kaishi_email_send_log")
-          .select("id,status")
-          .eq("recipient_id", friendId)
-          .eq("template_key", templateKey)
-          .eq("campaign_key", campaignKey)
-          .maybeSingle();
-        if (priorError) throw new Error("Challenge email history could not be checked.");
-        if (prior?.status === "failed") {
-          const { data: retry, error: retryError } = await admin
-            .from("kaishi_email_send_log")
-            .update({ status: "attempting", error_message: null })
-            .eq("id", prior.id)
-            .eq("status", "failed")
-            .select("id")
-            .maybeSingle();
-          if (retryError) throw new Error("A previous challenge email could not be retried.");
-          logId = retry?.id || null;
-        }
-        if (!logId) { skipped++; continue; }
-      } else if (logError || !log) {
-        throw new Error("Challenge email could not be queued.");
-      } else {
-        logId = log.id;
+      eligibleRecipients.set(friendId, recipientEmail);
+    }
+
+    if (!eligibleRecipients.size) {
+      return Response.json({ sent: 0, skipped, failed: 0, rateLimited: false }, { headers: cors });
+    }
+
+    const { data: claims, error: claimError } = await admin.rpc("claim_romaji_challenge_share", {
+      p_sender_id: auth.user.id,
+      p_date: share.date,
+      p_friend_ids: [...eligibleRecipients.keys()],
+    });
+    if (claimError || !claims) throw new Error("Challenge email quota could not be reserved.");
+
+    let sent = 0;
+    let failed = 0;
+    let rateLimited = false;
+    for (const claim of claims) {
+      if (claim.outcome !== "claimed" || !claim.log_id) {
+        skipped++;
+        if (claim.outcome === "limit_reached") rateLimited = true;
+        continue;
       }
+      const recipientEmail = eligibleRecipients.get(claim.friend_id);
+      if (!recipientEmail) throw new Error("A reserved challenge recipient could not be verified.");
 
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
@@ -203,7 +194,7 @@ Deno.serve(async request => {
       if (!response.ok) {
         const { error: updateError } = await admin.from("kaishi_email_send_log")
           .update({ status: "failed", error_message: `Resend ${response.status}` })
-          .eq("id", logId);
+          .eq("id", claim.log_id);
         if (updateError) throw new Error("Email delivery failed and could not be recorded.");
         failed++;
         continue;
@@ -211,12 +202,12 @@ Deno.serve(async request => {
 
       const { error: updateError } = await admin.from("kaishi_email_send_log")
         .update({ status: "sent", resend_message_id: providerResponse?.id || null, sent_at: new Date().toISOString() })
-        .eq("id", logId);
+        .eq("id", claim.log_id);
       if (updateError) throw new Error("Email was accepted but delivery status could not be recorded.");
       sent++;
     }
 
-    return Response.json({ sent, skipped, failed }, { headers: cors });
+    return Response.json({ sent, skipped, failed, rateLimited }, { headers: cors });
   } catch (error) {
     return Response.json({ error: String(error instanceof Error ? error.message : error) }, { status: 500, headers: cors });
   }

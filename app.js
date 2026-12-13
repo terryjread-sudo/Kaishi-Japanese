@@ -277,7 +277,7 @@ function resetScreenScroll(id,focusTarget=''){
  if(id!=='study')return;
  requestAnimationFrame(()=>{reset();requestAnimationFrame(()=>{reset();const targetSelector=focusTarget||(id==='study'?'#exitBtn':'');const target=targetSelector?$(targetSelector):null;if(target?.focus)target.focus({preventScroll:true})})});
 }
-function show(id,options={}){if(id!=='journey')$('#romajiDailyChallengePrompt')?.close();document.body.classList.add('screen-transitioning');screens.forEach(s=>s.classList.toggle('active',s.id===id));resetScreenScroll(id,options.focusTarget||'');document.body.classList.add('experimental-journey-enabled');document.body.classList.toggle('experimental-settings-active',id==='settings');document.body.classList.toggle('experimental-japan-ready-active',id==='japanReady'||id==='japanReadyCheatSheet');document.body.classList.toggle('experimental-journey-screen-active',id==='home'||id==='journey');document.body.classList.toggle('experimental-immersive-active',['study','games','kana','manga','conversation','theatre','grammar','kanjiBuilder','kotobaEcho','listenBattle','senseiDesk','gameHub','deviceRepair','learningStudio'].includes(id));$('#appHeader')?.classList.add('experimental-journey-enabled');updateExperimentalNavVisibility();syncExperimentalHeaderAction(id);requestAnimationFrame(()=>{document.body.classList.remove('screen-transitioning');syncExperimentalHeaderClearance()});}
+function show(id,options={}){if(id!=='journey'&&$('#romajiDailyChallengePrompt'))$('#romajiDailyChallengePrompt').hidden=true;document.body.classList.add('screen-transitioning');screens.forEach(s=>s.classList.toggle('active',s.id===id));resetScreenScroll(id,options.focusTarget||'');document.body.classList.add('experimental-journey-enabled');document.body.classList.toggle('experimental-settings-active',id==='settings');document.body.classList.toggle('experimental-japan-ready-active',id==='japanReady'||id==='japanReadyCheatSheet');document.body.classList.toggle('experimental-journey-screen-active',id==='home'||id==='journey');document.body.classList.toggle('experimental-immersive-active',['study','games','kana','manga','conversation','theatre','grammar','kanjiBuilder','kotobaEcho','listenBattle','senseiDesk','gameHub','deviceRepair','learningStudio'].includes(id));$('#appHeader')?.classList.add('experimental-journey-enabled');updateExperimentalNavVisibility();syncExperimentalHeaderAction(id);requestAnimationFrame(()=>{document.body.classList.remove('screen-transitioning');syncExperimentalHeaderClearance()});}
 let experimentalPanelOrigin='journey';
 let experimentalPanelHistoryActive=false;
 let experimentalNotebookHistoryActive=false;
@@ -1297,19 +1297,17 @@ function renderCollection(tab='words'){const stats=$('#collectionStats'),content
 function openCollection(tab='words'){renderCollection(tab);show('collection')}
 function renderJourneyTimelineWhenReady(){requestAnimationFrame(()=>requestAnimationFrame(()=>window.KaishiJourneyRender?.()))}
 function ensureRomajiDailyPrompt(){
- let dialog=$('#romajiDailyChallengePrompt');if(dialog)return dialog;
- document.body.insertAdjacentHTML('beforeend','<dialog id="romajiDailyChallengePrompt" class="romaji-daily-prompt" aria-labelledby="romajiDailyChallengeTitle"><span class="eyebrow">A fresh challenge today</span><h2 id="romajiDailyChallengeTitle">Try today’s Romaji Recall challenge</h2><p>A new theme every day. Your answers count toward your Journey progress.</p><div class="romaji-daily-prompt-actions"><button type="button" data-romaji-prompt-dismiss>Dismiss for today</button><button type="button" class="primary" data-romaji-prompt-start>Try today’s challenge</button></div></dialog>');
- dialog=$('#romajiDailyChallengePrompt');
- dialog.querySelector('[data-romaji-prompt-dismiss]')?.addEventListener('click',()=>dialog.close());
- dialog.querySelector('[data-romaji-prompt-start]')?.addEventListener('click',()=>{dialog.close();window.dispatchEvent(new Event('kaishi-romaji-daily-challenge-open'))});
- return dialog;
+ const prompt=$('#romajiDailyChallengePrompt');if(!prompt)return null;
+ if(prompt.dataset.promptReady==='true')return prompt;
+ prompt.dataset.promptReady='true';
+ prompt.querySelector('[data-romaji-prompt-dismiss]')?.addEventListener('click',()=>{meta.romajiQuizPromptDate=day();save(false);prompt.hidden=true});
+ prompt.querySelector('[data-romaji-prompt-start]')?.addEventListener('click',()=>{meta.romajiQuizPromptDate=day();save(false);prompt.hidden=true;window.dispatchEvent(new Event('kaishi-romaji-daily-challenge-open'))});
+ return prompt;
 }
 function maybeShowRomajiDailyPrompt(){
  const today=day();
- if(meta.romajiQuizPromptDate===today||!$('#journey')?.classList.contains('active'))return;
- if(window.KaishiActivityPolicy?.runtimeConfig?.get?.()?.features?.romajiRecall===false)return;
- const dialog=ensureRomajiDailyPrompt();if(!dialog||dialog.open)return;
- meta.romajiQuizPromptDate=today;save(false);dialog.show();
+ const prompt=ensureRomajiDailyPrompt();if(!prompt)return;
+ prompt.hidden=meta.romajiQuizPromptDate===today||!$('#journey')?.classList.contains('active')||window.KaishiActivityPolicy?.runtimeConfig?.get?.()?.features?.romajiRecall===false;
 }
 function openJourney(section='missions'){
  document.dispatchEvent(new Event('kaishi-journey-render-requested'));
