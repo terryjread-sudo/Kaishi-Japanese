@@ -34,3 +34,35 @@
 @media(max-width:620px){.romaji-quiz-heading{gap:10px}.romaji-quiz-stats span{min-width:52px;padding-inline:7px}}
 .game-hub-card--challenge::after{position:absolute;right:16px;top:13px;color:#17255412;content:'日';font-family:Georgia,serif;font-size:5.5rem;font-weight:800;line-height:1}
 @media(max-width:620px){.game-hub-card--challenge::after{font-size:4.5rem}}
+.romaji-quiz-card-actions{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding-top:13px;border-top:1px solid #d8c69e}
+.romaji-quiz-start{display:flex;flex:1 1 130px;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border:0;border-radius:11px;background:#172554;color:#fff;font-weight:850;cursor:pointer}
+.romaji-quiz-start:hover,.romaji-quiz-start:focus-visible{background:#263e77;outline:2px solid #d4af37;outline-offset:2px}
+.romaji-quiz-daily-pill{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 14px;border:1px solid #c39b36;border-radius:999px;background:#fff8dc;color:#704b0c;font-size:.8rem;font-weight:850;cursor:pointer}
+.romaji-quiz-daily-pill:hover,.romaji-quiz-daily-pill:focus-visible{background:#ffefb5;outline:2px solid #d4af37;outline-offset:2px}
+.romaji-daily-prompt[open]{position:fixed;z-index:1000;inset:86px 20px auto auto;width:min(380px,calc(100vw - 32px));margin:0;padding:22px;border:1px solid #d4af37;border-radius:18px;background:#fffdf7;color:#172554;box-shadow:0 18px 48px #07152a33}
+.romaji-daily-prompt .eyebrow{color:#a84134;font-size:.7rem;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
+.romaji-daily-prompt h2{margin:8px 0;font-family:Georgia,serif;font-size:1.35rem}
+.romaji-daily-prompt p{margin:0;color:#536174;line-height:1.5}
+.romaji-daily-prompt-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:9px;margin-top:18px}
+.romaji-daily-prompt-actions button{padding:9px 12px;border:1px solid #c8d2dc;border-radius:10px;background:#fff;color:#172554;font-weight:750}
+.romaji-daily-prompt-actions .primary{border-color:#172554;background:#172554;color:#fff}
+@media(max-width:620px){.romaji-daily-prompt[open]{inset:auto 12px calc(112px + env(safe-area-inset-bottom)) 12px;width:auto;padding:17px}.romaji-daily-prompt-actions{justify-content:stretch}.romaji-daily-prompt-actions button{flex:1}}
+@media(max-height:520px) and (orientation:landscape){.romaji-daily-prompt[open]{inset:12px 12px auto auto;width:min(360px,calc(100vw - 24px));padding:14px}.romaji-daily-prompt h2{font-size:1.1rem}.romaji-daily-prompt-actions{margin-top:10px}}
+.romaji-quiz-share{margin-top:22px;padding:18px;border:1px solid #d4af37;border-radius:16px;background:#fffaf0;text-align:left}
+.romaji-quiz-share h3{margin:0 0 6px;font-family:Georgia,serif}
+.romaji-quiz-share p{margin:0 0 12px;color:#536174;line-height:1.5}
+.romaji-quiz-share-button{padding:10px 14px;border:1px solid #172554;border-radius:11px;background:#172554;color:#fff;font-weight:850;cursor:pointer}
+.romaji-quiz-share-dialog{width:min(560px,calc(100vw - 30px));max-width:560px;max-height:min(82vh,760px);padding:0;border:1px solid #d4af37;border-radius:20px;background:#fffdf7;color:#172554;box-shadow:0 18px 52px #07152a44}
+.romaji-quiz-share-dialog::backdrop{background:#10182788}
+.romaji-quiz-share-content{padding:clamp(20px,5vw,32px)}
+.romaji-quiz-share-content .eyebrow{color:#a84134;font-size:.7rem;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
+.romaji-quiz-share-content h2{margin:6px 0 8px;font-family:Georgia,serif}
+.romaji-quiz-share-content>p{color:#536174}
+.romaji-quiz-share-friends{display:grid;gap:8px;max-height:230px;overflow:auto;margin:16px 0}
+.romaji-quiz-share-friend{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #dbe3ec;border-radius:11px;background:#fff;font-weight:750}
+.romaji-quiz-share-preview{max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border:1px solid #dbe3ec;border-radius:12px;background:#f8fafc;color:#334155;font:inherit;font-size:.85rem;line-height:1.5}
+.romaji-quiz-share-status{min-height:1.4em;font-size:.9rem}
+.romaji-quiz-share-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:9px;margin-top:18px}
+.romaji-quiz-share-actions button{padding:9px 12px;border:1px solid #c8d2dc;border-radius:10px;background:#fff;color:#172554;font-weight:800}
+.romaji-quiz-share-actions .primary{border-color:#172554;background:#172554;color:#fff}
+@media(max-width:520px){.romaji-quiz-card-actions{align-items:stretch}.romaji-quiz-daily-pill{flex:1 1 100%}}

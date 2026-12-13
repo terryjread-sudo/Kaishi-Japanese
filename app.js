@@ -277,7 +277,7 @@ function resetScreenScroll(id,focusTarget=''){
  if(id!=='study')return;
  requestAnimationFrame(()=>{reset();requestAnimationFrame(()=>{reset();const targetSelector=focusTarget||(id==='study'?'#exitBtn':'');const target=targetSelector?$(targetSelector):null;if(target?.focus)target.focus({preventScroll:true})})});
 }
-function show(id,options={}){document.body.classList.add('screen-transitioning');screens.forEach(s=>s.classList.toggle('active',s.id===id));resetScreenScroll(id,options.focusTarget||'');document.body.classList.add('experimental-journey-enabled');document.body.classList.toggle('experimental-settings-active',id==='settings');document.body.classList.toggle('experimental-japan-ready-active',id==='japanReady'||id==='japanReadyCheatSheet');document.body.classList.toggle('experimental-journey-screen-active',id==='home'||id==='journey');document.body.classList.toggle('experimental-immersive-active',['study','games','kana','manga','conversation','theatre','grammar','kanjiBuilder','kotobaEcho','listenBattle','senseiDesk','gameHub','deviceRepair','learningStudio'].includes(id));$('#appHeader')?.classList.add('experimental-journey-enabled');updateExperimentalNavVisibility();syncExperimentalHeaderAction(id);requestAnimationFrame(()=>{document.body.classList.remove('screen-transitioning');syncExperimentalHeaderClearance()});}
+function show(id,options={}){if(id!=='journey')$('#romajiDailyChallengePrompt')?.close();document.body.classList.add('screen-transitioning');screens.forEach(s=>s.classList.toggle('active',s.id===id));resetScreenScroll(id,options.focusTarget||'');document.body.classList.add('experimental-journey-enabled');document.body.classList.toggle('experimental-settings-active',id==='settings');document.body.classList.toggle('experimental-japan-ready-active',id==='japanReady'||id==='japanReadyCheatSheet');document.body.classList.toggle('experimental-journey-screen-active',id==='home'||id==='journey');document.body.classList.toggle('experimental-immersive-active',['study','games','kana','manga','conversation','theatre','grammar','kanjiBuilder','kotobaEcho','listenBattle','senseiDesk','gameHub','deviceRepair','learningStudio'].includes(id));$('#appHeader')?.classList.add('experimental-journey-enabled');updateExperimentalNavVisibility();syncExperimentalHeaderAction(id);requestAnimationFrame(()=>{document.body.classList.remove('screen-transitioning');syncExperimentalHeaderClearance()});}
 let experimentalPanelOrigin='journey';
 let experimentalPanelHistoryActive=false;
 let experimentalNotebookHistoryActive=false;
@@ -806,11 +806,12 @@ function activityReadiness(id){
 function pathUnlocked(id){return isAdminTestMode()||id!=='battle'||meta.activityPurchases.includes(id)||meta.pathOverrides.includes(id)}
 function pathCurrentIndex(){const firstUnvisited=PATH_MILESTONES.findIndex(item=>pathUnlocked(item.id)&&!meta.pathVisits[item.id]);if(firstUnvisited>=0)return firstUnvisited;let current=0;PATH_MILESTONES.forEach((item,itemIndex)=>{if(pathUnlocked(item.id))current=itemIndex});return current}
 const WORD_CHAPTER_SIZE=3,WORD_CHAPTER_NAMES=['First Steps','Riverside Path','Bamboo Trail','Lantern Market','Tea Garden','Green Hill','Cedar Crossing','Crane Lake','Festival Street','Moonlit Terrace','Torii Pass','Maple Valley','Coastal Road','Snowy Hamlet','Castle Approach','Artisan Quarter','Mountain Shrine','Firefly Marsh','Orchard Lane','Scholar’s Court','Cloud Pass','Silver Waterfall','Sunflower Plain','Old Post Town','Red Maple Ridge','Starry Plateau','Dragonfly Coast','Summit Trail','Dawn Sanctuary','Kaishi Summit'];
-function journeyVocabulary(){try{const ordered=window.KaishiActivityPolicy?.resolveJourneyVocabulary?.(vocab);if(Array.isArray(ordered)&&ordered.length===vocab.length)return ordered}catch{}return vocab}
+let journeyVocabularySource=null,journeyVocabularyResolver=null,journeyVocabularyCache=null;
+function journeyVocabulary(){const resolver=window.KaishiActivityPolicy?.resolveJourneyVocabulary||null;if(vocab!==journeyVocabularySource||resolver!==journeyVocabularyResolver){journeyVocabularySource=vocab;journeyVocabularyResolver=resolver;try{const ordered=resolver?.(vocab);journeyVocabularyCache=Array.isArray(ordered)&&ordered.length===vocab.length?ordered:vocab}catch{journeyVocabularyCache=vocab}}return journeyVocabularyCache||vocab}
 function journeyCurriculumReady(){return Boolean(window.KaishiActivityPolicy?.curriculumRevision&&typeof window.KaishiActivityPolicy?.lessonForIndex==='function'&&typeof window.KaishiActivityPolicy?.isJourneyRouteCurrent==='function')}
 function normaliseJourneyCurriculumState(){const policy=window.KaishiActivityPolicy,revision=policy?.curriculumRevision;if(!revision||!journeyCurriculumReady()||!Array.isArray(vocab)||!vocab.length)return false;const routeCurrent=meta.dailyJourneyRoute?Boolean(policy.isJourneyRouteCurrent(meta.dailyJourneyRoute,vocab)):true;if(meta.journeyCurriculumRevision===revision&&routeCurrent)return false;meta.dailyJourneyRoute=null;meta.journeyCurriculumRevision=revision;clearMissionResume();save(false);return true}
 function wordChapterCount(){return Math.max(1,Math.ceil(journeyVocabulary().length/WORD_CHAPTER_SIZE))}
-function chapterWords(itemIndex){try{const resolved=window.KaishiActivityPolicy?.lessonForIndex?.(vocab,itemIndex);if(Array.isArray(resolved))return resolved}catch{}const ordered=journeyVocabulary();return ordered.slice(itemIndex*WORD_CHAPTER_SIZE,Math.min(ordered.length,(itemIndex+1)*WORD_CHAPTER_SIZE))}
+function chapterWords(itemIndex){const ordered=journeyVocabulary();return ordered.slice(itemIndex*WORD_CHAPTER_SIZE,Math.min(ordered.length,(itemIndex+1)*WORD_CHAPTER_SIZE))}
 // Called here (rather than right after its own declaration, above) because it depends on
 // WORD_CHAPTER_SIZE/wordChapterCount, which aren't initialised yet earlier in the script —
 // calling it too early throws (const is in the temporal dead zone until this point), which
@@ -1295,11 +1296,27 @@ function completeTopicBoss(topicId,passed=true){meta.topicProgress=meta.topicPro
 function renderCollection(tab='words'){const stats=$('#collectionStats'),content=$('#collectionContent');if(!stats||!content)return;const introduced=vocab.filter(wordIntroduced),mnemonics=introduced.filter(word=>memoryScenes[sceneKey(word)]),topics=journeyTopics();stats.innerHTML=`<article><strong>${introduced.length}</strong><span>Words</span></article><article><strong>${kanjiCatalogue().filter(item=>item.status!=='locked').length}</strong><span>Kanji</span></article><article><strong>${mnemonics.length}</strong><span>Mnemonics</span></article><article><strong>${topics.filter(topic=>topicStats(topic).complete).length}/${topics.length}</strong><span>Topics</span></article>`;document.querySelectorAll('[data-collection-tab]').forEach(button=>button.classList.toggle('active',button.dataset.collectionTab===tab));if(tab==='topics')content.innerHTML=topics.map(topic=>{const s=topicStats(topic);return `<article class="collection-item"><span>${esc(topic.icon||'🗾')}</span><div><strong>${esc(topic.title)}</strong><small>${s.introduced}/${s.words.length} words · ${s.complete?'Complete':s.percent+'%'}</small></div></article>`}).join('');else if(tab==='foundations')content.innerHTML=(learningGraph.foundations||[]).map(item=>{const words=introduced.filter(word=>wordFoundationTags(word).includes(item.id));return `<article class="collection-item foundation-item"><span>${esc(item.icon)}</span><div><strong>${esc(item.title)}</strong><small>${words.length} introduced · reused across topics</small><p>${esc(item.description)}</p></div></article>`}).join('');else if(tab==='mnemonics')content.innerHTML=mnemonics.slice(0,100).map(word=>`<article class="collection-word"><strong lang="ja">${esc(word.word)}</strong><span>${esc(word.meaning)}</span><small>${esc(topicForWord(word).title)}</small></article>`).join('')||'<p class="muted">Mnemonic images appear here as you discover words.</p>';else if(tab==='achievements')content.innerHTML=achievementList().map(([icon,title])=>`<article class="achievement"><span>${icon}</span><strong>${esc(title)}</strong></article>`).join('')||'<p class="muted">Continue your adventure to unlock achievements.</p>';else content.innerHTML=introduced.slice(0,200).map(word=>{const foundations=wordFoundationTags(word).map(id=>foundationFor(id)?.title).filter(Boolean);return `<article class="collection-word"><strong lang="ja">${esc(word.word)}</strong><span>${esc(word.reading)} · ${esc(word.meaning)}</span><small>${esc(topicForWord(word).title)}${foundations.length?` · ${esc(foundations.join(', '))}`:''}</small></article>`}).join('')||'<p class="muted">Your discovered words will appear here.</p>'}
 function openCollection(tab='words'){renderCollection(tab);show('collection')}
 function renderJourneyTimelineWhenReady(){requestAnimationFrame(()=>requestAnimationFrame(()=>window.KaishiJourneyRender?.()))}
+function ensureRomajiDailyPrompt(){
+ let dialog=$('#romajiDailyChallengePrompt');if(dialog)return dialog;
+ document.body.insertAdjacentHTML('beforeend','<dialog id="romajiDailyChallengePrompt" class="romaji-daily-prompt" aria-labelledby="romajiDailyChallengeTitle"><span class="eyebrow">A fresh challenge today</span><h2 id="romajiDailyChallengeTitle">Try today’s Romaji Recall challenge</h2><p>A new theme every day. Your answers count toward your Journey progress.</p><div class="romaji-daily-prompt-actions"><button type="button" data-romaji-prompt-dismiss>Dismiss for today</button><button type="button" class="primary" data-romaji-prompt-start>Try today’s challenge</button></div></dialog>');
+ dialog=$('#romajiDailyChallengePrompt');
+ dialog.querySelector('[data-romaji-prompt-dismiss]')?.addEventListener('click',()=>dialog.close());
+ dialog.querySelector('[data-romaji-prompt-start]')?.addEventListener('click',()=>{dialog.close();window.dispatchEvent(new Event('kaishi-romaji-daily-challenge-open'))});
+ return dialog;
+}
+function maybeShowRomajiDailyPrompt(){
+ const today=day();
+ if(meta.romajiQuizPromptDate===today||!$('#journey')?.classList.contains('active'))return;
+ if(window.KaishiActivityPolicy?.runtimeConfig?.get?.()?.features?.romajiRecall===false)return;
+ const dialog=ensureRomajiDailyPrompt();if(!dialog||dialog.open)return;
+ meta.romajiQuizPromptDate=today;save(false);dialog.show();
+}
 function openJourney(section='missions'){
  document.dispatchEvent(new Event('kaishi-journey-render-requested'));
  clearExperimentalPanelOverlay();show('journey');
  try{renderJourney({renderLegacyHistory:!document.body.classList.contains('experimental-journey-enabled')})}catch(error){console.error('Journey route setup failed',error)}
  renderJourneyTimelineWhenReady();requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'auto'}));
+ window.setTimeout(maybeShowRomajiDailyPrompt,600);
  if(section==='current')requestAnimationFrame(()=>document.querySelector('.word-chapter.current')?.scrollIntoView({behavior:'smooth',block:'center'}))
 }
 window.addEventListener('kaishi-journey-ready',()=>{if($('#journey')?.classList.contains('active'))renderJourneyTimelineWhenReady()});
@@ -2510,6 +2527,8 @@ const romajiQuizPolicy={
  },
  getDailyChallenge:()=>meta.romajiQuizDailyChallenge||null,
  saveDailyChallenge:challenge=>{meta.romajiQuizDailyChallenge=challenge;save()},
+ listFriends:()=>window.KaishiCloud?.listChallengeFriends?.()||Promise.reject(new Error('Friend sharing is unavailable. Please try again later.')),
+ sendChallengeEmail:payload=>window.KaishiCloud?.sendRomajiChallengeEmail?.(payload)||Promise.reject(new Error('Challenge email service is unavailable. Please try again later.')),
  recordAnswer:(wordId,correct)=>{
   const word=vocab.find(item=>item.id===wordId);
   if(!word)throw new Error('This vocabulary word is no longer available.');

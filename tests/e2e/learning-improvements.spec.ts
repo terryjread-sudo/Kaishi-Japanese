@@ -55,7 +55,13 @@ test('Lesson 1 teaches new replies before checking listening and records communi
     const encounter=card.locator('.first-encounter-word');
     if(await encounter.isVisible())taught.add((await encounter.innerText()).trim());
     let advanced=false;
+    if(await card.locator('#revealBtn').isVisible()){
+      await card.locator('#revealBtn').click();
+      await card.locator('[data-rating="4"]').click();
+      advanced=true;
+    }
     for(const id of ['kanaUnlockContinue','firstEncounterContinue','continueBtn','pronunciationSkip','exampleContinue']){
+      if(advanced)break;
       if(await card.locator(`#${id}`).isVisible()){await card.locator(`#${id}`).click();advanced=true;break;}
     }
     if(!advanced)throw new Error(`Listening check appeared after an unexpected card: ${await card.innerText()}`);

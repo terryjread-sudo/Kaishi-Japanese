@@ -191,10 +191,10 @@
     }
   }
 
-  function lessonTitle(chapter, words) {
-    const curriculum=window.KaishiActivityPolicy?.buildJourneyCurriculum?.(window.KaishiJapanReadyBridge?.getVocab?.()||[]);
-    if(curriculum?.[chapter])return `Lesson ${chapter+1} · ${curriculum[chapter].arc.title}`;
-    const topic = {...topicFor(words),title:window.KaishiActivityPolicy?.buildJourneyCurriculum?.(window.KaishiJapanReadyBridge?.getVocab?.()||[])?.[chapter]?.arc?.title||topicFor(words)?.title};
+  function lessonTitle(chapter, words, curriculum) {
+    const curriculumTitle = curriculum?.[chapter]?.arc?.title;
+    if (curriculumTitle) return `Lesson ${chapter + 1} · ${curriculumTitle}`;
+    const topic = topicFor(words);
     if (topic?.title) return `Lesson ${chapter + 1} · ${topic.title}`;
 
     const routeStep = routeSafe().steps.find(step =>
@@ -232,12 +232,13 @@
     return passed ? `${passed}/4 abilities demonstrated` : 'Goal ready to begin';
   }
 
-  function futureMissionForChapter(chapter, current) {
+  function futureMissionForChapter(chapter, current, readinessContext) {
     try {
       return window.KaishiActivitySchedule?.previewMissionForLesson?.(
         chapter,
         current,
-        lessonWords(chapter)
+        lessonWords(chapter),
+        readinessContext
       ) || null;
     } catch (_) {
       return null;
@@ -251,6 +252,10 @@
     const current = Math.min(currentChapter(), total - 1);
     const from = options.full ? 0 : Math.max(0, current - 4);
     const to = options.full ? total : Math.min(total, current + FUTURE_HORIZON + 1);
+    const readinessContext = window.KaishiActivitySchedule?.createReadinessContext?.();
+    const curriculum = window.KaishiActivityPolicy?.buildJourneyCurriculum?.(
+      window.KaishiJapanReadyBridge?.getVocab?.() || []
+    ) || [];
     const route = routeSafe();
     const completed = new Set(Array.isArray(route.completed) ? route.completed : []);
     const output = [];
@@ -258,19 +263,20 @@
     for (let chapter = from; chapter < to; chapter++) {
       const stats = lessonStats(chapter);
       const outcome = lessonOutcome(chapter);
-      const topic = {...topicFor(stats.words),title:window.KaishiActivityPolicy?.buildJourneyCurriculum?.(window.KaishiJapanReadyBridge?.getVocab?.()||[])?.[chapter]?.arc?.title||topicFor(stats.words)?.title};
+      const baseTopic = topicFor(stats.words);
+      const topic = {...baseTopic, title: curriculum[chapter]?.arc?.title || baseTopic?.title};
       const done = chapter < current || stats.complete;
       const isCurrent = chapter === current && !done;
       const future = chapter > current;
       const immersiveStep = route.steps.find(step => step?.kind === 'activity' && String(step?.sideQuestFor || '') === `lesson-${chapter}`);
-      const immersivePreview = future ? futureMissionForChapter(chapter, current) : null;
+      const immersivePreview = future ? futureMissionForChapter(chapter, current, readinessContext) : null;
 
       output.push({
         type: done ? 'past' : isCurrent ? 'current' : 'future',
         id: `lesson-${chapter}`,
         chapter,
         icon: topic?.icon || '👋',
-        title: lessonTitle(chapter, stats.words),
+        title: lessonTitle(chapter, stats.words, curriculum),
         subtitle: lessonSubtitle(stats.words),
         vocabulary: lessonVocabulary(stats.words),
         canDo: outcome?.canDo || '',

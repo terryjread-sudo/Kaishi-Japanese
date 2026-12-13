@@ -45,8 +45,7 @@
       } catch (_) { return false; }
     });
   };
-  const supported = id => {
-    const words = usable();
+  const supported = (id, words = usable()) => {
     try {
       if (id === 'picture') return words.filter(word => Boolean(memoryScenes?.[sceneKey(word)]?.file));
       if (id === 'listening') return words.filter(word => Boolean(word?.wordAudio));
@@ -109,14 +108,14 @@
     const brief = briefs[id] || {objective:rule?.note || 'Use these new words in a different kind of practice.', purpose:'Immersive practice mission'};
     return {...brief, activityId:id, icon:rule?.icon || '🗺️', label:rule?.label || 'Immersive activity', vocabulary};
   };
-  const wordCount = id => id === 'picture' || id === 'listening' || id === 'karuta' || id === 'sentenceLab' || id === 'kanji' || id === 'builder'
-    ? supported(id).length
-    : usable().length;
+  const wordCount = (id, words = usable()) => id === 'picture' || id === 'listening' || id === 'karuta' || id === 'sentenceLab' || id === 'kanji' || id === 'builder'
+    ? supported(id, words).length
+    : words.length;
 
-  function activityReadiness(id) {
+  function activityReadiness(id, eligibleWords) {
     const rule = ruleFor(id);
     const cfg = ACTIVITY_VILLAGE_CONFIG?.[id] || {cost:0, words:requirements[id] ?? 0, action:'Practice', theme:'village'};
-    const count = wordCount(id);
+    const count = wordCount(id, eligibleWords || usable());
     const required = Number(requirements[id] ?? cfg.words ?? 0);
     const wordReady = isAdminTestMode() || count >= required;
     const purchased = isAdminTestMode() || safeArray(meta.pathOverrides).includes(id) || safeArray(meta.pathUnlocks).includes(id);
@@ -136,8 +135,9 @@
 
   function refreshPathUnlocks() {
     const unlocked = new Set(['vocabulary','kana','sentenceLab']);
+    const eligibleWords = usable();
     rules.forEach(rule => {
-      if (activityReadiness(rule.id).wordReady) unlocked.add(rule.id);
+      if (activityReadiness(rule.id, eligibleWords).wordReady) unlocked.add(rule.id);
     });
     // Do not carry forward legacy XP/AP unlock state. Explicit admin
     // overrides remain valid for testing, but normal learners are governed
@@ -152,11 +152,12 @@
     const lesson = safeArray(words);
     const result = {chapterIndex, lessonNumber:chapterIndex+1, core:[], sideQuests:[], available:[]};
     const chapterSize=typeof WORD_CHAPTER_SIZE==='number'&&WORD_CHAPTER_SIZE>0?WORD_CHAPTER_SIZE:3;
+    const eligibleWords = opts.readinessContext?.usableWords || usable();
     // Test Learner has every activity launchable from its header, but its
     // Journey should look like the selected lesson for realistic flow tests.
     const introducedCount=isAdminTestMode()
       ?Math.min(safeArray(vocab).length,(Number(chapterIndex)+1)*chapterSize)
-      :usable().length;
+      :eligibleWords.length;
 
     const picture = ruleFor('picture');
     const hasPicture = lesson.some(word => { try { return Boolean(memoryScenes?.[sceneKey(word)]?.file); } catch (_) { return false; } });
@@ -186,13 +187,13 @@
 
   // Future lesson cards use this same scheduler so previews cannot promise
   // an activity that the Journey would not be able to offer.
-  function previewMissionForLesson(chapterIndex, currentChapterIndex, words) {
-    const schedule = lessonSchedule(chapterIndex, currentChapterIndex, words);
+  function previewMissionForLesson(chapterIndex, currentChapterIndex, words, readinessContext) {
+    const schedule = lessonSchedule(chapterIndex, currentChapterIndex, words, {readinessContext});
     const candidates = [...new Set([...schedule.core, ...schedule.sideQuests])];
     const activityId = candidates.find(id =>
       JOURNEY_IMMERSIVE_ACTIVITY_IDS.has(id) &&
       Boolean(ruleFor(id)?.immersive) &&
-      activityReadiness(id).wordReady
+      (readinessContext?.readiness.get(id) || activityReadiness(id, readinessContext?.usableWords)).wordReady
     );
     return activityId ? missionBrief(activityId, words) : null;
   }
@@ -210,7 +211,13 @@
     return null;
   }
 
-  window.KaishiActivitySchedule = {VERSION, rules, ruleFor, scheduleForLesson:lessonSchedule, previewMissionForLesson, buildCard:activityCard, activityReadiness, supported};
+  function createReadinessContext() {
+    const usableWords = usable();
+    const readiness = new Map(rules.map(rule => [rule.id, activityReadiness(rule.id, usableWords)]));
+    return {usableWords, readiness};
+  }
+
+  window.KaishiActivitySchedule = {VERSION, rules, ruleFor, scheduleForLesson:lessonSchedule, previewMissionForLesson, buildCard:activityCard, activityReadiness, supported, createReadinessContext};
 
   // Neutralise the legacy AP prices in the shared config so no remaining
   // village renderer can accidentally reintroduce an XP/AP gate.

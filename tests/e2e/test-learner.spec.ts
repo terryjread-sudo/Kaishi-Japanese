@@ -198,7 +198,7 @@ test('a scheduled connector does not displace its Aiko and Kai story card', asyn
   await page.getByRole('button', { name: 'Explore Journey' }).click();
   await expect.poll(() => page.evaluate(() => (0, eval)('Boolean(storySceneCatalog?.scenes?.length)'))).toBe(true);
 
-  const skills = await page.evaluate(() => (0, eval)('makeSession(1); session.map(item => item.skill)')) as string[];
+  const skills = await page.evaluate(() => (0, eval)('clearMissionResume(); makeSession(1); session.map(item => item.skill)')) as string[];
   expect(skills).toContain('storySentence');
   expect(skills).toContain('connector');
 });
