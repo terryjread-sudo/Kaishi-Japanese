@@ -1,6 +1,6 @@
 {
-  "version": "11.184.0",
-  "released": "2026-12-11T23:46:27.484Z",
+  "version": "11.185.0",
+  "released": "2026-12-13T18:28:23.753Z",
   "title": "Automatic minor version bump",
   "changes": [
     "Automated by GitHub Actions after changes were pushed to main. [auto-version]"
