@@ -9,14 +9,15 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "node scripts/test.js && vitest run",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test --grep-invert \"Journey navigation and preview cancellation\"",
+    "test:e2e:performance": "playwright test --grep \"Journey navigation and preview cancellation\" --workers=1",
     "test:e2e:offline": "playwright test --config=playwright.offline.config.ts",
     "test:legacy": "node scripts/test.js",
     "generate:outcomes": "node scripts/generate-lesson-outcomes.mjs",
     "check:outcomes": "node scripts/generate-lesson-outcomes.mjs --check",
     "generate:manifest": "node scripts/generate-content-manifest.mjs",
     "check:manifest": "node scripts/generate-content-manifest.mjs --check",
-    "check": "npm run check:outcomes && npm run check:manifest && npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e && npm run test:e2e:offline",
+    "check": "npm run check:outcomes && npm run check:manifest && npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e && npm run test:e2e:performance && npm run test:e2e:offline",
     "bump": "node scripts/bump.js"
   },
   "dependencies": {

@@ -191,6 +191,105 @@ test('quitting Romaji Recall shows a summary with remaining lives', async ({ pag
   await expect(summary.locator('.romaji-quiz-summary-stats strong').nth(3)).toHaveText('3');
 });
 
+test('daily Journey prompt stays dismissed for the date and returns on a later date', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Explore Journey', exact: true }).click();
+
+  const prompt = page.locator('#romajiDailyChallengePrompt');
+  await expect(prompt).toBeVisible({ timeout: 5000 });
+  await prompt.getByRole('button', { name: 'Dismiss for today' }).click();
+  await expect(prompt).not.toBeVisible();
+
+  const nav = page.getByRole('navigation', { name: 'Primary navigation' });
+  await nav.locator('[data-experimental-nav="collection"]').click();
+  await nav.locator('[data-experimental-nav="journey"]').click();
+  await expect(prompt).not.toBeVisible();
+
+  const savedDate = await page.evaluate(() => {
+    const meta = JSON.parse(localStorage.getItem('kq-profile-v1:guest:kq-meta') || '{}') as { romajiQuizPromptDate?: string };
+    const today = new Date();
+    const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    return { saved: meta.romajiQuizPromptDate, today: todayKey };
+  });
+  expect(savedDate.saved).toBe(savedDate.today);
+
+  await page.evaluate(() => {
+    const key = 'kq-profile-v1:guest:kq-meta';
+    const meta = JSON.parse(localStorage.getItem(key) || '{}') as { romajiQuizPromptDate?: string };
+    meta.romajiQuizPromptDate = '2000-01-01';
+    localStorage.setItem(key, JSON.stringify(meta));
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#romajiDailyChallengePrompt')).toBeVisible({ timeout: 5000 });
+});
+
+test('daily challenge card opens the challenge and lets learners preview before sharing', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Explore Journey', exact: true }).click();
+  await expect(page.locator('#romajiDailyChallengePrompt')).toBeVisible({ timeout: 5000 });
+  await page.locator('[data-experimental-nav="games"]').click();
+  await expect(page.locator('#romajiDailyChallengePrompt')).not.toBeVisible();
+  await expect(page.locator('.game-hub-card--quiz')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start today’s themed Romaji Recall challenge' })).toBeVisible();
+
+  await page.evaluate(() => {
+    const browser = window as Window & {
+      KaishiCloud?: {
+        listChallengeFriends?: () => Promise<Array<{ id: string; displayName: string }>>;
+        sendRomajiChallengeEmail?: (payload: { friendIds: string[]; date: string; themeId: string; correct: number; total: number }) => Promise<{ sent: number; skipped: number; failed: number }>;
+      };
+      __romajiChallengePayload?: { friendIds: string[]; date: string; themeId: string; correct: number; total: number };
+    };
+    if (!browser.KaishiCloud) throw new Error('The cloud bridge is unavailable.');
+    browser.KaishiCloud.listChallengeFriends = async () => [{ id: '550e8400-e29b-41d4-a716-446655440000', displayName: 'Aiko' }];
+    browser.KaishiCloud.sendRomajiChallengeEmail = async payload => {
+      browser.__romajiChallengePayload = payload;
+      return { sent: 1, skipped: 0, failed: 0 };
+    };
+  });
+
+  await page.getByRole('button', { name: 'Start today’s themed Romaji Recall challenge' }).click();
+  for (let mistake = 1; mistake <= 3; mistake++) {
+    const prompt = page.locator('#romajiQuizPrompt');
+    await expect(prompt).toBeVisible();
+    const answer = await page.evaluate(meaning => {
+      const policy = (window as Window & {
+        KaishiActivityPolicy?: { kotobaCheckpoint?: { romajiQuiz?: { words?: () => Array<{ meaning: string; romaji: string }> } } };
+      }).KaishiActivityPolicy?.kotobaCheckpoint?.romajiQuiz;
+      return policy?.words?.().find(word => word.meaning === meaning)?.romaji;
+    }, await prompt.textContent());
+    expect(answer).toBeTruthy();
+    await page.locator('.romaji-quiz-option').filter({ hasNotText: answer! }).first().click();
+    await expect(page.locator('[data-quiz-feedback]')).toContainText(`the answer is ${answer}`);
+    if (mistake < 3) await expect(page.locator('.romaji-quiz-card-top')).toContainText(`WORD ${mistake + 1}`, { timeout: 5000 });
+  }
+
+  await expect(page.locator('.romaji-quiz-summary')).toBeVisible();
+  await page.getByRole('button', { name: 'Challenge friends by email' }).click();
+  const dialog = page.locator('[data-quiz-share-dialog]');
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel('Aiko').check();
+  await dialog.getByRole('button', { name: 'Preview email' }).click();
+  const preview = dialog.locator('[data-share-preview]');
+  await expect(preview).toContainText('To: Aiko');
+  await expect(preview).toContainText('Subject: I beat today’s');
+  await expect(preview).toContainText('0 correct out of 3 questions');
+  await expect(dialog.getByRole('button', { name: 'Send email' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Send email' }).click();
+  await expect(dialog.locator('[data-share-status]')).toHaveText('1 email sent.');
+
+  const payload = await page.evaluate(() => (window as Window & {
+    __romajiChallengePayload?: { friendIds: string[]; date: string; themeId: string; correct: number; total: number };
+  }).__romajiChallengePayload);
+  expect(payload).toMatchObject({
+    friendIds: ['550e8400-e29b-41d4-a716-446655440000'],
+    correct: 0,
+    total: 3,
+  });
+  expect(payload?.themeId).toBeTruthy();
+  expect(payload?.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+});
+
 test('Romaji Recall adds the next lesson after every word in the current expansion is practised twice', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Explore Journey', exact: true }).click();
