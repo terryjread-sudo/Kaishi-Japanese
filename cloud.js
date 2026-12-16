@@ -322,8 +322,9 @@
    const{data,error}=await client.rpc('get_kaishi_admin_users');if(error)throw error;
    adminUsers=data||[];
    summary.innerHTML=`<span><strong>${adminUsers.length}</strong> profiles</span><span><strong>${adminUsers.filter(r=>r.contactable).length}</strong> email enabled</span><span><strong>${adminUsers.filter(r=>!r.learning_email).length}</strong> email opt-outs</span>`;
-   list.innerHTML=adminUsers.map(r=>`<article class="admin-user-row"><img src="${avatarImage(r.avatar_key||'boy',r.streak||0)}" alt=""><div><strong>${esc(r.display_name||r.github_login)}</strong><small>@${esc(r.github_login)} · signed in ${r.last_sign_in_at?timeAgo(r.last_sign_in_at):'never'}</small></div><span>${r.xp||0} XP · ${r.mastered||0} mastered · ${r.friend_count||0} friends</span><b>${r.learning_email?'Email enabled':'Email opted out'}</b><button type="button" data-admin-email-user="${esc(r.user_id)}" ${r.contactable?'':'disabled'}>${r.contactable?'Send email':'No email'}</button></article>`).join('');
+   list.innerHTML=adminUsers.map(r=>`<article class="admin-user-row" data-admin-user-row="${esc(r.user_id)}"><img src="${avatarImage(r.avatar_key||'boy',r.streak||0)}" alt=""><div><strong>${esc(r.display_name||r.github_login)}</strong><small>@${esc(r.github_login)} · signed in ${r.last_sign_in_at?timeAgo(r.last_sign_in_at):'never'}</small></div><span>${r.xp||0} XP · ${r.mastered||0} mastered · ${r.friend_count||0} friends</span><b>${r.learning_email?'Email enabled':'Email opted out'}</b><button type="button" data-admin-prompt-user="${esc(r.user_id)}">Check prompt</button><button type="button" data-admin-email-user="${esc(r.user_id)}" ${r.contactable?'':'disabled'}>${r.contactable?'Send email':'No email'}</button></article>`).join('');
    list.querySelectorAll('[data-admin-email-user]').forEach(button=>button.onclick=()=>openAdminEmail(button.dataset.adminEmailUser));
+   list.querySelectorAll('[data-admin-prompt-user]').forEach(button=>button.onclick=()=>checkAdminRomajiPrompt(button.dataset.adminPromptUser));
    adminUsersLoaded=true;
   }catch(e){list.innerHTML=`<p class="muted">${esc(describeError(e))}</p>`}
  }
@@ -464,6 +465,14 @@ async function loadLeaderboard(){
   }catch(error){
    try{return localStorage.getItem(PENDING_INVITE_KEY)||''}catch{return''}
   }
+ }
+ async function checkAdminRomajiPrompt(userId){
+  const row=document.querySelector(`[data-admin-user-row="${CSS.escape(userId||'')}"]`),button=row?.querySelector('[data-admin-prompt-user]');if(!row||!button||!client)return;
+  button.disabled=true;button.textContent='Checking…';
+  try{const{data,error}=await client.rpc('get_kaishi_admin_romaji_prompt_status',{p_user_id:userId,p_day:new Date().toISOString().slice(0,10)});if(error)throw error;let status=row.querySelector('.admin-user-prompt-status');if(!status){status=document.createElement('div');status.className='admin-user-prompt-status';row.append(status)}const dismissed=Boolean(data?.dismissed_today);status.dataset.state=dismissed?'dismissed':'available';status.innerHTML=dismissed?`Prompt dismissed today <button type="button" data-admin-prompt-reenable>Re-enable today</button>`:'Prompt is available today.';status.querySelector('[data-admin-prompt-reenable]')?.addEventListener('click',()=>reenableAdminRomajiPrompt(userId,status));}catch(error){button.insertAdjacentHTML('afterend',`<small class="admin-user-prompt-status">${esc(describeError(error))}</small>`)}finally{button.disabled=false;button.textContent='Check prompt'}
+ }
+ async function reenableAdminRomajiPrompt(userId,status){
+  const button=status.querySelector('[data-admin-prompt-reenable]');if(button)button.disabled=true;try{const{data,error}=await client.rpc('reenable_kaishi_admin_romaji_prompt',{p_user_id:userId});if(error)throw error;status.dataset.state='available';status.textContent=data?.reenabled?'Prompt re-enabled for today.':'No cloud progress found for this learner.';}catch(error){status.textContent=describeError(error);status.dataset.state='error'}
  }
  function clearPendingInvite(){
   try{
