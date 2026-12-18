@@ -2519,9 +2519,10 @@ const romajiQuizPolicy={
   if(typeof nextLessonIndex!=='function')throw new Error('Vocabulary progression is not ready.');
   const firstUnpractised=nextLessonIndex(lessons,1);
   const expansionIndex=firstUnpractised===null?Math.max(0,lessonCount-1):firstUnpractised;
-  const baseWords=[...chapterWords(0),...introducedWords()],baseIds=new Set(baseWords.map(word=>word.id)),eligible=new Map(baseWords.map(word=>[word.id,{word,newlyUnlocked:false}]));
-  for(let lessonIndex=1;lessonIndex<=expansionIndex;lessonIndex++)for(const word of chapterWords(lessonIndex))eligible.set(word.id,{word,newlyUnlocked:!baseIds.has(word.id)});
-  return [...eligible.values()].map(({word,newlyUnlocked})=>({id:word.id,meaning:String(word.meaning||''),romaji:String(word._anki?.romaji||word.romaji||''),topicId:String(topicForWord(word).id||''),newlyUnlocked}));
+  const baseWords=[...chapterWords(0),...introducedWords()],baseIds=new Set(baseWords.map(word=>word.id)),eligible=new Map(),lessonForWord=new Map();
+  for(let lessonIndex=0;lessonIndex<=expansionIndex;lessonIndex++)for(const word of chapterWords(lessonIndex)){lessonForWord.set(word.id,lessonIndex+1);eligible.set(word.id,{word,newlyUnlocked:!baseIds.has(word.id)})}
+  for(const word of baseWords)if(!eligible.has(word.id))eligible.set(word,{word,newlyUnlocked:false});
+  return [...eligible.values()].map(({word,newlyUnlocked})=>({id:word.id,meaning:String(word.meaning||''),romaji:String(word._anki?.romaji||word.romaji||''),topicId:String(topicForWord(word).id||''),lessonNumber:lessonForWord.get(word.id)||1,newlyUnlocked}));
  },
  getDailyChallenge:()=>meta.romajiQuizDailyChallenge||null,
  saveDailyChallenge:challenge=>{meta.romajiQuizDailyChallenge=challenge;save()},

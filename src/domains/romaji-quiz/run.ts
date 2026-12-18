@@ -3,6 +3,7 @@ export interface RomajiQuizWord {
   meaning: string;
   romaji: string;
   topicId?: string;
+  lessonNumber?: number;
   newlyUnlocked?: boolean;
 }
 
@@ -85,6 +86,7 @@ export function eligibleRomajiQuizWords(
       meaning: word.meaning.trim(),
       romaji: word.romaji.trim(),
       ...(word.topicId?.trim() ? { topicId: word.topicId.trim() } : {}),
+      ...(Number.isInteger(word.lessonNumber) && Number(word.lessonNumber) > 0 ? { lessonNumber: Number(word.lessonNumber) } : {}),
       ...(word.newlyUnlocked ? { newlyUnlocked: true } : {}),
     });
   }

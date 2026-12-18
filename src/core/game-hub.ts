@@ -157,7 +157,7 @@ function renderQuestion(): void {
   target.innerHTML = `<main class="romaji-quiz-shell" data-quiz-mode="${dailyChallenge ? 'daily' : 'regular'}">
     <header class="romaji-quiz-heading">
       <button type="button" class="romaji-quiz-back" data-quiz-finish>Quit &amp; summary</button>
-      <div><span class="romaji-quiz-kicker"${dailyChallenge ? ` data-daily-theme="${escapeHtml(dailyChallenge.theme.id)}"` : ''}>${dailyChallenge ? `DAILY CHALLENGE · ${escapeHtml(dailyChallenge.theme.title)}` : 'GAMES · WORD PLAY'}</span><h1>${dailyChallenge ? 'Romaji Recall Challenge' : 'Romaji Recall'}</h1><p>Choose the Japanese reading that matches the English.</p></div>
+      <div><span class="romaji-quiz-kicker"${dailyChallenge ? ` data-daily-theme="${escapeHtml(dailyChallenge.theme.id)}"` : ''}>${dailyChallenge ? 'DAILY CHALLENGE' : 'GAMES · WORD PLAY'}</span><h1>${dailyChallenge ? 'Romaji Recall Challenge' : 'Romaji Recall'}</h1>${dailyChallenge ? `<p class="romaji-quiz-theme"><strong>Today’s theme</strong><span>${escapeHtml(dailyChallenge.theme.title)}</span></p>` : '<p>Choose the Japanese reading that matches the English.</p>'}</div>
       <div class="romaji-quiz-stats" aria-label="Quiz score">
         <span><strong>${quizCorrect}</strong><small>correct</small></span>
         <span><strong>${accuracy}%</strong><small>accuracy</small></span>
@@ -166,7 +166,7 @@ function renderQuestion(): void {
       </div>
     </header>
     <section class="romaji-quiz-card" aria-labelledby="romajiQuizPrompt">
-      <div class="romaji-quiz-card-top"><span>WORD ${quizAnswers + 1}</span>${isNewWord ? '<span class="romaji-quiz-new-word">✦ NEW WORD</span>' : '<span lang="ja" aria-hidden="true">ことば</span>'}</div>
+      <div class="romaji-quiz-card-top"><span>WORD ${quizAnswers + 1}${question.word.lessonNumber ? ` · LESSON ${question.word.lessonNumber}` : ''}</span>${isNewWord ? '<span class="romaji-quiz-new-word">✦ NEW WORD</span>' : '<span lang="ja" aria-hidden="true">ことば</span>'}</div>
       <p class="romaji-quiz-prompt-label">What is this in Japanese?</p>
       <h2 id="romajiQuizPrompt">${escapeHtml(question.word.meaning)}</h2>
       <div class="romaji-quiz-options" role="group" aria-label="Choose the Romaji reading">
