@@ -29,6 +29,7 @@
 @keyframes romaji-motivation-leave{to{opacity:0;transform:translateY(16px) scale(.97)}}
 @media(max-width:620px){.romaji-quiz-summary-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.romaji-quiz-motivation{right:12px;bottom:14px;gap:10px;padding:12px 14px}.romaji-quiz-motivation img{width:62px;height:72px}.romaji-quiz-motivation.is-level-2 img{width:70px;height:80px}.romaji-quiz-motivation.is-level-3 img{width:80px;height:90px}}
 @media(prefers-reduced-motion:reduce){.romaji-quiz-motivation,.romaji-quiz-motivation.is-leaving{animation:none}}
+.romaji-quiz-theme{display:inline-flex;align-items:center;gap:8px;margin-top:10px!important;padding:7px 10px;border:1px solid #d4af37;border-radius:999px;background:#fff8dc;color:#704b0c;font-size:.78rem}.romaji-quiz-theme strong{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase}
 @media(prefers-reduced-motion:reduce){.romaji-quiz-card,.romaji-quiz-card.is-leaving{animation:none}.romaji-quiz-option{transition:none}}
 .romaji-quiz-lives{border-color:#e4b7a9!important}.romaji-quiz-lives strong{color:#a42e2a}
 @media(max-width:620px){.romaji-quiz-heading{gap:10px}.romaji-quiz-stats span{min-width:52px;padding-inline:7px}}
