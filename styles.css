@@ -50,6 +50,7 @@
   background:#f8fafc;
   border-radius:16px;
 }
+.admin-user-profile{display:flex;align-items:center;gap:10px;min-width:0;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}.admin-user-profile:hover strong,.admin-user-profile:focus-visible strong{text-decoration:underline}.admin-user-profile img{width:44px;height:44px;border-radius:50%;object-fit:cover}.admin-user-profile span{min-width:0}.admin-learner-dialog{width:min(460px,calc(100vw - 28px));padding:0;border:0;border-radius:20px;background:#fffdf7;color:#172554;box-shadow:0 28px 80px #0f172a66}.admin-learner-dialog::backdrop{background:#0f172a88;backdrop-filter:blur(4px)}.admin-learner-dialog section{display:grid;gap:14px;padding:22px}.admin-learner-dialog h3{margin:3px 0}.admin-learner-dialog p{margin:0;color:#536174}.admin-learner-actions{display:flex;flex-wrap:wrap;gap:8px}.admin-learner-actions button{flex:1 1 150px}.admin-user-prompt-status:empty{display:none}
 .quiz-picture.scene-image{
   width:min(100%,390px) !important;
   margin:0 auto 16px !important;
