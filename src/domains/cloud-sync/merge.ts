@@ -109,6 +109,7 @@ export function mergeSyncPayloads(local: unknown, remote: unknown, now = new Dat
   }
   for (const key of ['totalAnswers', 'totalCorrect', 'kanaAnswers', 'kanaCorrect', 'totalMonsterVictories', 'adventurePointsSpent']) meta[key] = Math.max(timestamp(localMeta[key]), timestamp(remoteMeta[key]));
   meta.updatedAt = Math.max(localUpdated, remoteUpdated, now.getTime());
+  if (timestamp(remoteMeta.romajiQuizPromptReenabledAt) > timestamp(localMeta.romajiQuizPromptReenabledAt)) delete meta.romajiQuizPromptDate;
   return { version: 4, progress, meta };
 }
 

@@ -29,7 +29,7 @@ as $$
 begin
   if not public.is_app_admin() then raise exception 'Owner access required.'; end if;
   update public.user_progress
-  set payload = payload #- '{meta,romajiQuizPromptDate}', revision = revision + 1, updated_at = now()
+  set payload = jsonb_set(payload #- '{meta,romajiQuizPromptDate}', '{meta,romajiQuizPromptReenabledAt}', to_jsonb((extract(epoch from clock_timestamp()) * 1000)::bigint), true), revision = revision + 1, updated_at = now()
   where user_id = p_user_id;
   return jsonb_build_object('user_id',p_user_id,'reenabled',found);
 end;
