@@ -170,7 +170,7 @@ function renderQuestion(): void {
   target.innerHTML = `<main class="romaji-quiz-shell" data-quiz-mode="${dailyChallenge ? 'daily' : 'regular'}">
     <header class="romaji-quiz-heading">
       <button type="button" class="romaji-quiz-back" data-quiz-finish>Quit &amp; summary</button>
-      <div><span class="romaji-quiz-kicker"${dailyChallenge ? ` data-daily-theme="${escapeHtml(dailyChallenge.theme.id)}"` : ''}>${dailyChallenge ? 'DAILY CHALLENGE' : 'GAMES · WORD PLAY'}</span><h1>${dailyChallenge ? 'Romaji Recall Challenge' : 'Romaji Recall'} <button type="button" class="romaji-quiz-info-button" data-quiz-info aria-label="How Romaji Recall works">i</button></h1>${dailyChallenge ? `<p class="romaji-quiz-theme"><strong>Today’s theme</strong><span>${escapeHtml(dailyChallenge.theme.title)}</span></p>` : '<p>Choose the Japanese reading that matches the English.</p>'}</div>
+      <div><span class="romaji-quiz-kicker"${dailyChallenge ? ` data-daily-theme="${escapeHtml(dailyChallenge.theme.id)}"` : ''}>${dailyChallenge ? 'DAILY CHALLENGE' : 'GAMES · WORD PLAY'}</span><div class="romaji-quiz-title-row"><h1>${dailyChallenge ? 'Romaji Recall Challenge' : 'Romaji Recall'}</h1><button type="button" class="romaji-quiz-info-button" data-quiz-info aria-label="How Romaji Recall works">i</button></div>${dailyChallenge ? `<p class="romaji-quiz-theme"><strong>Today’s theme</strong><span>${escapeHtml(dailyChallenge.theme.title)}</span></p>` : '<p>Choose the Japanese reading that matches the English.</p>'}</div>
       <div class="romaji-quiz-stats" aria-label="Quiz score">
         <span><strong>${quizCorrect}</strong><small>correct</small></span>
         <span><strong>${accuracy}%</strong><small>accuracy</small></span>
