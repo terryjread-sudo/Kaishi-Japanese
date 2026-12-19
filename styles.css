@@ -2283,6 +2283,7 @@ body.experimental-journey-enabled{
 body.experimental-journey-enabled #appHeader.experimental-journey-enabled{border:1px solid #8bdcff66;background-color:#0b1b40ee;background-image:linear-gradient(90deg,#091838f5 0%,#102a5cdd 54%,#102a5c70 100%),url("icons/kaishi-header-characters.jpg");background-position:center,right 43%;box-shadow:0 10px 28px #02061766,0 0 0 1px #f6c45322}
 body.experimental-journey-enabled .experimental-profile{border:1px solid #93c5fd55;background:#07153499;box-shadow:inset 0 1px #ffffff1c}
 body.experimental-journey-enabled .experimental-profile img{box-shadow:0 0 0 2px #38bdf8,0 0 18px #38bdf866}
+body.experimental-journey-enabled .experimental-profile span{max-width:14ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.experimental-journey-enabled .experimental-japan-ready{border:1px solid #ffcf7a;background:linear-gradient(135deg,#f87562,#d94451);box-shadow:0 6px 18px #02061755,0 0 0 2px #f05b5b33}
 body.experimental-journey-enabled .experimental-journey-shell{background:radial-gradient(circle at 15% 24%,#38bdf81c 0 2px,transparent 3px),radial-gradient(circle at 88% 15%,#f6c45322 0 2px,transparent 3px),linear-gradient(180deg,#0b2450 0%,#0d3850 57%,#092c40 100%)}
 .experimental-journey-world{position:absolute;z-index:0;top:86px;right:24px;display:flex;align-items:flex-end;gap:8px;width:min(420px,42vw);pointer-events:none;opacity:.8;filter:drop-shadow(0 12px 18px #02061766)}

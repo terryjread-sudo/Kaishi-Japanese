@@ -37,6 +37,19 @@ let motivationTimer = 0;
 let motivationDismissTimer = 0;
 let quizActive = false;
 
+function showQuizInfo(): void {
+  let dialog = document.querySelector<HTMLDialogElement>('#romajiQuizInfoDialog');
+  if (!dialog) {
+    dialog = document.createElement('dialog');
+    dialog.id = 'romajiQuizInfoDialog';
+    dialog.className = 'romaji-quiz-info-dialog';
+    dialog.innerHTML = '<section><div class="romaji-quiz-info-heading"><div><span class="romaji-quiz-kicker">HOW TO PLAY</span><h2>Romaji Recall</h2></div><button type="button" data-quiz-info-close aria-label="Close Romaji Recall help">×</button></div><p>Read the English meaning, then choose the matching Japanese reading in Romaji.</p><ul><li>Correct answers strengthen the word in your normal Journey progress.</li><li>Keep answering correctly to unlock words from later lessons.</li><li>Daily Challenge rounds use one theme and can be replayed during the day.</li></ul><p class="romaji-quiz-info-note">New words are marked clearly, and each question shows its source lesson.</p></section>';
+    document.body.append(dialog);
+    dialog.querySelector('[data-quiz-info-close]')?.addEventListener('click', () => dialog?.close());
+  }
+  dialog.showModal();
+}
+
 function clearQuizTimers(): void {
   window.clearTimeout(answerTimer);
   window.clearTimeout(transitionTimer);
@@ -157,7 +170,7 @@ function renderQuestion(): void {
   target.innerHTML = `<main class="romaji-quiz-shell" data-quiz-mode="${dailyChallenge ? 'daily' : 'regular'}">
     <header class="romaji-quiz-heading">
       <button type="button" class="romaji-quiz-back" data-quiz-finish>Quit &amp; summary</button>
-      <div><span class="romaji-quiz-kicker"${dailyChallenge ? ` data-daily-theme="${escapeHtml(dailyChallenge.theme.id)}"` : ''}>${dailyChallenge ? 'DAILY CHALLENGE' : 'GAMES · WORD PLAY'}</span><h1>${dailyChallenge ? 'Romaji Recall Challenge' : 'Romaji Recall'}</h1>${dailyChallenge ? `<p class="romaji-quiz-theme"><strong>Today’s theme</strong><span>${escapeHtml(dailyChallenge.theme.title)}</span></p>` : '<p>Choose the Japanese reading that matches the English.</p>'}</div>
+      <div><span class="romaji-quiz-kicker"${dailyChallenge ? ` data-daily-theme="${escapeHtml(dailyChallenge.theme.id)}"` : ''}>${dailyChallenge ? 'DAILY CHALLENGE' : 'GAMES · WORD PLAY'}</span><h1>${dailyChallenge ? 'Romaji Recall Challenge' : 'Romaji Recall'} <button type="button" class="romaji-quiz-info-button" data-quiz-info aria-label="How Romaji Recall works">i</button></h1>${dailyChallenge ? `<p class="romaji-quiz-theme"><strong>Today’s theme</strong><span>${escapeHtml(dailyChallenge.theme.title)}</span></p>` : '<p>Choose the Japanese reading that matches the English.</p>'}</div>
       <div class="romaji-quiz-stats" aria-label="Quiz score">
         <span><strong>${quizCorrect}</strong><small>correct</small></span>
         <span><strong>${accuracy}%</strong><small>accuracy</small></span>
@@ -177,6 +190,7 @@ function renderQuestion(): void {
     <p class="romaji-quiz-footnote">${dailyChallenge ? `Today’s theme: ${escapeHtml(dailyChallenge.theme.title)}. Your answers count toward normal Journey progress.` : 'From Lesson 1, words you’ve unlocked, and what’s next in your Journey.'}</p>
   </main>`;
   target.querySelector('[data-quiz-finish]')?.addEventListener('click', () => renderQuizSummary('quit'));
+  target.querySelector('[data-quiz-info]')?.addEventListener('click', showQuizInfo);
   target.querySelectorAll<HTMLButtonElement>('[data-quiz-option]').forEach(button => {
     button.addEventListener('click', () => answerQuestion(Number(button.dataset.quizOption)));
   });

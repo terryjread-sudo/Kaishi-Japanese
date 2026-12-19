@@ -58,7 +58,8 @@
  const stats=adapter()?.stats?.()||{},src=user?avatarImage(selectedAvatar,streak):GUEST_IMAGE;
  const image=$('#dashboardAvatar');if(image){image.src=src;image.parentElement?.setAttribute('data-character-element',adapter()?.characterElementEmoji?.()||'')}
  const experimentalImage=$('#experimentalProfileAvatar');if(experimentalImage)experimentalImage.src=src;
- const experimentalName=$('#experimentalProfileName');if(experimentalName)experimentalName.textContent=user?profile().display_name:'Sign in';
+ const displayName=user?profile().display_name:'Sign in',shortName=displayName.length>18?`${displayName.slice(0,17).trimEnd()}…`:displayName;
+ const experimentalName=$('#experimentalProfileName');if(experimentalName){experimentalName.textContent=shortName;experimentalName.title=displayName}
  if(experimentalImage)experimentalImage.alt=user?`${profile().display_name} profile`:'Guest learner';
  document.querySelectorAll('.experimental-journey-profile-name').forEach(element=>{element.textContent=user?profile().display_name:'Guest learner'});
  document.querySelectorAll('.experimental-journey-profile-avatar').forEach(element=>{element.src=src;element.alt=user?`${profile().display_name} profile`:'Guest learner'});
